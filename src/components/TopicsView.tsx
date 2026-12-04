@@ -144,7 +144,7 @@ export const TopicsView: React.FC<TopicsViewProps> = ({
                 }`}
               >
                 <div
-                  className={`h-full rounded-full ${
+                  className={`animate-bar-fill h-full rounded-full ${
                     active ? 'bg-blue-600' : 'bg-emerald-500'
                   }`}
                   style={{ width: `${pct}%` }}

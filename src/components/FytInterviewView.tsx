@@ -446,7 +446,7 @@ export const FytInterviewView: React.FC<FytInterviewViewProps> = ({
                     “{card.question}”
                   </p>
                   {open && (
-                    <div className="mt-3 rounded-lg border border-slate-200 bg-slate-100 p-3 text-xs leading-relaxed text-slate-900">
+                    <div className="animate-subtle-pop mt-3 rounded-lg border border-slate-200 bg-slate-100 p-3 text-xs leading-relaxed text-slate-900">
                       <strong>Mülakat İpucu:</strong> {card.tip}
                     </div>
                   )}

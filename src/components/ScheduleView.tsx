@@ -395,7 +395,7 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
       )}
 
       {agendaMode === 'monthly' ? (
-        <div className="grid gap-6 lg:grid-cols-12">
+        <div key="monthly" className="animate-page-enter grid gap-6 lg:grid-cols-12">
           {/* Monthly Calendar Grid */}
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs lg:col-span-8">
             {(() => {

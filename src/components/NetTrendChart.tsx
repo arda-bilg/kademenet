@@ -228,27 +228,39 @@ export const NetTrendChart: React.FC<NetTrendChartProps> = ({
             />
           )}
 
-          {points.map((p, i) => {
-            const cx = getX(i);
-            const cy = getY(p.value);
-            const isHovered = hoverIdx === i;
-            const shortDate = p.date.slice(5).split('-').reverse().join('.');
-            return (
-              <g
-                key={p.id}
-                className="cursor-pointer"
-                onMouseEnter={() => setHoverIdx(i)}
-                onMouseLeave={() => setHoverIdx(null)}
-              >
-                <circle cx={cx} cy={cy} r={16} fill="transparent" />
-                <circle
-                  cx={cx}
-                  cy={cy}
-                  r={isHovered ? 6 : 4.5}
-                  fill="#ffffff"
-                  stroke={meta.color}
-                  strokeWidth={isHovered ? 3 : 2.5}
-                />
+          {inView &&
+            points.map((p, i) => {
+              const cx = getX(i);
+              const cy = getY(p.value);
+              const isHovered = hoverIdx === i;
+              const shortDate = p.date.slice(5).split('-').reverse().join('.');
+              const delayMs = Math.min(i * 90, 900);
+              return (
+                <g
+                  key={`${selectedSeries}-${p.id}`}
+                  className="animate-point-pop cursor-pointer"
+                  style={{ animationDelay: `${delayMs}ms` }}
+                  onMouseEnter={() => setHoverIdx(i)}
+                  onMouseLeave={() => setHoverIdx(null)}
+                >
+                  <circle cx={cx} cy={cy} r={16} fill="transparent" />
+                  {isHovered && (
+                    <circle
+                      cx={cx}
+                      cy={cy}
+                      r={10}
+                      fill={meta.color}
+                      fillOpacity={0.14}
+                    />
+                  )}
+                  <circle
+                    cx={cx}
+                    cy={cy}
+                    r={isHovered ? 6 : 4.5}
+                    fill="#ffffff"
+                    stroke={meta.color}
+                    strokeWidth={isHovered ? 3 : 2.5}
+                  />
                 <text
                   x={cx}
                   y={cy - 10}

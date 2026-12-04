@@ -887,7 +887,13 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                   </div>
 
                   <div className="flex items-center gap-2">
-                    <div className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 font-mono text-xs font-bold text-slate-900">
+                    <div
+                      className={`flex items-center gap-1.5 rounded-xl border px-3 py-1.5 font-mono text-xs font-bold ${
+                        timedMode && remainingSeconds <= 300 && remainingSeconds > 0
+                          ? 'animate-pulse-soft border-rose-300 bg-rose-50 text-rose-700'
+                          : 'border-slate-200 bg-slate-50 text-slate-900'
+                      }`}
+                    >
                       <Clock className={`h-3.5 w-3.5 ${timedMode ? 'text-rose-600' : 'text-blue-600'}`} />
                       {timedMode ? `Kalan ${formatTimer(remainingSeconds)}` : formatTimer(secondsElapsed)}
                     </div>

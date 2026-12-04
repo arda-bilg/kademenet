@@ -189,6 +189,42 @@
   animation: barFill 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+@keyframes pointPop {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes pulseSoft {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.78;
+    transform: scale(1.03);
+  }
+}
+
+.animate-point-pop {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pointPop 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-stagger-card {
+  animation: pageEnter 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-pulse-soft {
+  animation: pulseSoft 1.5s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -196,7 +232,12 @@
   .animate-page-enter,
   .animate-hero-slide-right,
   .animate-hero-delay-1,
-  .animate-hero-delay-2 {
+  .animate-hero-delay-2,
+  .animate-stagger-card,
+  .animate-point-pop,
+  .animate-draw-line,
+  .animate-bar-fill,
+  .animate-pulse-soft {
     animation: none;
   }
   .scroll-reveal {

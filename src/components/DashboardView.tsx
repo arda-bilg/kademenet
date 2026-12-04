@@ -182,7 +182,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
 
         {/* Card 2 */}
-        <div className="border border-slate-200 bg-white p-5">
+        <div
+          className="animate-stagger-card border border-slate-200 bg-white p-5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm"
+          style={{ animationDelay: '70ms' }}
+        >
           <div className="flex items-center justify-between">
             <span className="font-mono text-[11px] font-semibold uppercase tracking-wide text-slate-600">
               {isKpss ? 'Tahmini KPSS P94' : `Tahmini MSÜ-${targetSchool.puanTuru}`}
@@ -217,7 +220,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
 
         {/* Card 3 */}
-        <div className="border border-slate-200 bg-white p-5">
+        <div
+          className="animate-stagger-card border border-slate-200 bg-white p-5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm"
+          style={{ animationDelay: '140ms' }}
+        >
           <div className="flex items-center justify-between">
             <span className="font-mono text-[11px] font-semibold uppercase tracking-wide text-slate-600">
               Haftalık Soru & Süre
@@ -237,7 +243,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           <div className="mt-2.5">
             <div className="h-1.5 w-full overflow-hidden bg-slate-100">
               <div
-                className={`h-full transition-all ${isKpss ? 'bg-emerald-600' : 'bg-blue-600'}`}
+                className={`animate-bar-fill h-full transition-all ${isKpss ? 'bg-emerald-600' : 'bg-blue-600'}`}
                 style={{
                   width: `${Math.min(
                     100,
@@ -260,7 +266,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
 
         {/* Card 4 */}
-        <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
+        <div
+          className="animate-stagger-card rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm"
+          style={{ animationDelay: '210ms' }}
+        >
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
               {isKpss ? 'Etüt Uyumu & GY-GK' : 'Etüt Uyumu & FYT Spor'}
