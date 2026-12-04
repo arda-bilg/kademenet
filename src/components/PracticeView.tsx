@@ -21,6 +21,7 @@ import {
 } from '../data/practiceBank';
 import { fetchCloudQuestions, isSupabaseConfigured } from '../lib/supabase';
 import type { NavTab, PracticeQuestion, SubjectKey, UserProfile } from '../types';
+import { loadSystemSettings } from '../utils/adminStore';
 import { calcNet } from '../utils/scoring';
 
 interface PracticeViewProps {
@@ -57,13 +58,14 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
     user.subscription.pricePaid > 0;
   const isTrialOnly = !isPaidPro && !isPaidStandard && !isPaidStarter;
 
+  const sysSettings = loadSystemSettings();
   const dailyLimit = isPaidPro
     ? 500
     : isPaidStandard
       ? 240
       : isPaidStarter
         ? 120
-        : 60;
+        : sysSettings.trialDailyLimit;
   const todayStr = new Date().toISOString().slice(0, 10);
   const todayLog = user.dailyLogs.find((l) => l.date === todayStr);
   const todaySolvedCount = todayLog

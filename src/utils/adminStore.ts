@@ -29,9 +29,22 @@ export interface SiteAnnouncement {
   createdAt: string;
 }
 
+export interface SystemSettings {
+  trialDailyLimit: number;
+  trialMaxExams: number;
+  registrationsOpen: boolean;
+}
+
 const COUPONS_KEY = 'kademenet_admin_coupons_v1';
 const REQUESTS_KEY = 'kademenet_admin_requests_v1';
 const ANNOUNCEMENTS_KEY = 'kademenet_admin_announcements_v1';
+const SETTINGS_KEY = 'kademenet_admin_settings_v1';
+
+const DEFAULT_SETTINGS: SystemSettings = {
+  trialDailyLimit: 60,
+  trialMaxExams: 2,
+  registrationsOpen: true,
+};
 
 const DEFAULT_COUPONS: CouponItem[] = [
   {
@@ -150,6 +163,24 @@ export function loadSiteAnnouncements(): SiteAnnouncement[] {
 export function saveSiteAnnouncements(items: SiteAnnouncement[]): void {
   try {
     localStorage.setItem(ANNOUNCEMENTS_KEY, JSON.stringify(items));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export function loadSystemSettings(): SystemSettings {
+  try {
+    const raw = localStorage.getItem(SETTINGS_KEY);
+    if (!raw) return DEFAULT_SETTINGS;
+    return { ...DEFAULT_SETTINGS, ...(JSON.parse(raw) as Partial<SystemSettings>) };
+  } catch {
+    return DEFAULT_SETTINGS;
+  }
+}
+
+export function saveSystemSettings(settings: SystemSettings): void {
+  try {
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
   } catch {
     // ignore storage errors
   }

@@ -8,6 +8,7 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import type { UserProfile, MockExam, MsuSchool } from '../types';
+import { loadSystemSettings } from '../utils/adminStore';
 import {
   calcExamMsuScores,
   calcExamNets,
@@ -52,9 +53,11 @@ export const ExamsView: React.FC<ExamsViewProps> = ({
   const [form, setForm] = useState(DEFAULT_FORM);
   const [formError, setFormError] = useState('');
 
+  const sysSettings = loadSystemSettings();
   const isTrialOnly =
     !user.isDemo && (!user.subscription || user.subscription.pricePaid === 0);
-  const trialExamLimitReached = isTrialOnly && user.exams.length >= 2;
+  const trialExamLimitReached =
+    isTrialOnly && user.exams.length >= sysSettings.trialMaxExams;
 
   // What-If simulator sliders initialized from latest exam
   const sortedExams = getSortedExams(user.exams);

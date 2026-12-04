@@ -4,10 +4,12 @@ import {
   CheckCircle2,
   Crown,
   Database,
+  Download,
   Megaphone,
   MessageSquare,
   Plus,
   Search,
+  Settings,
   ShieldCheck,
   Tag,
   Trash2,
@@ -20,6 +22,7 @@ import {
   type SiteAnnouncement,
   type SupportRequestItem,
   type SupportStatus,
+  type SystemSettings,
 } from '../utils/adminStore';
 import { CountUp } from './CountUp';
 
@@ -28,6 +31,7 @@ interface AdminViewProps {
   coupons: CouponItem[];
   requests: SupportRequestItem[];
   announcements: SiteAnnouncement[];
+  systemSettings: SystemSettings;
   onAdminUpdateUserPlan: (
     userId: string,
     planId: PlanId,
@@ -38,20 +42,23 @@ interface AdminViewProps {
   onUpdateCoupons: (next: CouponItem[]) => void;
   onUpdateRequests: (next: SupportRequestItem[]) => void;
   onUpdateAnnouncements: (next: SiteAnnouncement[]) => void;
+  onUpdateSystemSettings: (next: SystemSettings) => void;
 }
 
-type AdminTab = 'overview' | 'users' | 'coupons' | 'inbox';
+type AdminTab = 'overview' | 'users' | 'coupons' | 'inbox' | 'system';
 
 export const AdminView: React.FC<AdminViewProps> = ({
   users,
   coupons,
   requests,
   announcements,
+  systemSettings,
   onAdminUpdateUserPlan,
   onAdminDeleteUser,
   onUpdateCoupons,
   onUpdateRequests,
   onUpdateAnnouncements,
+  onUpdateSystemSettings,
 }) => {
   const [tab, setTab] = useState<AdminTab>('overview');
   const [userSearch, setUserSearch] = useState('');
@@ -183,6 +190,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
                 ['users', `Üyeler (${regularUsers.length})`, Users],
                 ['coupons', `Kuponlar (${coupons.length})`, Tag],
                 ['inbox', `Talepler & Duyuru (${openRequestsCount})`, MessageSquare],
+                ['system', 'Sistem & Yedek', Settings],
               ] as const
             ).map(([key, label, Icon]) => (
               <button
@@ -714,6 +722,175 @@ export const AdminView: React.FC<AdminViewProps> = ({
                   </button>
                 </div>
               ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* TAB 5: SYSTEM SETTINGS & BACKUP EXPORT */}
+      {tab === 'system' && (
+        <div key="system" className="animate-page-enter grid gap-6 lg:grid-cols-2">
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
+            <div className="flex items-center gap-2">
+              <Settings className="h-4 w-4 text-blue-600" />
+              <h3 className="font-display text-sm font-bold text-slate-900">
+                Ücretsiz Deneme &amp; Kayıt Ayarları
+              </h3>
+            </div>
+            <p className="text-xs text-slate-500">
+              Ücretsiz sürüm limitlerini ve yeni üye alımını kod değiştirmeden anlık yönet.
+            </p>
+
+            <div className="space-y-4 text-xs">
+              <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+                <div className="flex justify-between font-semibold text-slate-700">
+                  <span>Ücretsiz Deneme Günlük Soru Limiti</span>
+                  <span className="font-mono font-bold text-slate-900">
+                    {systemSettings.trialDailyLimit} soru/gün
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min={20}
+                  max={120}
+                  step={10}
+                  value={systemSettings.trialDailyLimit}
+                  onChange={(e) => {
+                    onUpdateSystemSettings({
+                      ...systemSettings,
+                      trialDailyLimit: Number(e.target.value),
+                    });
+                    flashNotice('Ücretsiz deneme soru limiti güncellendi.');
+                  }}
+                  className="mt-2.5 w-full accent-blue-600"
+                />
+              </div>
+
+              <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+                <div className="flex justify-between font-semibold text-slate-700">
+                  <span>Ücretsiz Deneme Maksimum Deneme Kaydı</span>
+                  <span className="font-mono font-bold text-slate-900">
+                    {systemSettings.trialMaxExams} kayıt
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min={1}
+                  max={10}
+                  step={1}
+                  value={systemSettings.trialMaxExams}
+                  onChange={(e) => {
+                    onUpdateSystemSettings({
+                      ...systemSettings,
+                      trialMaxExams: Number(e.target.value),
+                    });
+                    flashNotice('Ücretsiz deneme kayıt limiti güncellendi.');
+                  }}
+                  className="mt-2.5 w-full accent-blue-600"
+                />
+              </div>
+
+              <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+                <div>
+                  <div className="font-bold text-slate-900">Yeni Üye Kayıtları</div>
+                  <div className="text-[11px] text-slate-500">
+                    Kapatıldığında yeni kayıt formunda geçici durdurma mesajı gösterilir.
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onUpdateSystemSettings({
+                      ...systemSettings,
+                      registrationsOpen: !systemSettings.registrationsOpen,
+                    });
+                    flashNotice(
+                      !systemSettings.registrationsOpen
+                        ? 'Yeni üye kayıtları açıldı.'
+                        : 'Yeni üye kayıtları geçici olarak durduruldu.'
+                    );
+                  }}
+                  className={`rounded-xl px-3.5 py-2 font-bold transition ${
+                    systemSettings.registrationsOpen
+                      ? 'bg-emerald-100 text-emerald-800'
+                      : 'bg-rose-100 text-rose-800'
+                  }`}
+                >
+                  {systemSettings.registrationsOpen ? 'Kayıtlar Açık' : 'Kayıtlar Kapalı'}
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
+            <div className="flex items-center gap-2">
+              <Download className="h-4 w-4 text-blue-600" />
+              <h3 className="font-display text-sm font-bold text-slate-900">
+                Veri Yedekleme &amp; Dışa Aktarım
+              </h3>
+            </div>
+            <p className="text-xs text-slate-500">
+              Üye listesini ve gelen destek taleplerini tek tıkla bilgisayarınıza yedekleyin.
+            </p>
+            <div className="space-y-2.5 text-xs">
+              <button
+                type="button"
+                onClick={() => {
+                  const payload = regularUsers.map((u) => ({
+                    id: u.id,
+                    fullName: u.fullName,
+                    email: u.email,
+                    track: u.examTrack,
+                    city: u.city,
+                    plan: u.subscription?.planId ?? 'free',
+                    pricePaid: u.subscription?.pricePaid ?? 0,
+                    examCount: u.exams.length,
+                    createdAt: u.createdAt,
+                  }));
+                  const blob = new Blob([JSON.stringify(payload, null, 2)], {
+                    type: 'application/json',
+                  });
+                  const url = URL.createObjectURL(blob);
+                  const a = document.createElement('a');
+                  a.href = url;
+                  a.download = `kademenet-uyeler-${new Date().toISOString().slice(0, 10)}.json`;
+                  a.click();
+                  URL.revokeObjectURL(url);
+                  flashNotice('Üye listesi JSON olarak indirildi.');
+                }}
+                className="flex w-full items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 font-bold text-slate-800 hover:bg-slate-100"
+              >
+                <span>Üye Listesi Yedeği İndir (.json)</span>
+                <Download className="h-4 w-4 text-blue-600" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  const header = 'Tarih,Ad,E-posta,Konu,Durum,Mesaj\n';
+                  const lines = requests
+                    .map((r) =>
+                      [r.createdAt, r.userName, r.userEmail, r.subject, r.status, r.message]
+                        .map((v) => `"${String(v).replace(/"/g, '""')}"`)
+                        .join(',')
+                    )
+                    .join('\n');
+                  const blob = new Blob([header + lines], {
+                    type: 'text/csv;charset=utf-8;',
+                  });
+                  const url = URL.createObjectURL(blob);
+                  const a = document.createElement('a');
+                  a.href = url;
+                  a.download = `kademenet-talepler-${new Date().toISOString().slice(0, 10)}.csv`;
+                  a.click();
+                  URL.revokeObjectURL(url);
+                  flashNotice('Destek talepleri CSV olarak indirildi.');
+                }}
+                className="flex w-full items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 font-bold text-slate-800 hover:bg-slate-100"
+              >
+                <span>Kullanıcı Taleplerini İndir (.csv)</span>
+                <Download className="h-4 w-4 text-emerald-600" />
+              </button>
             </div>
           </div>
         </div>
