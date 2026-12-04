@@ -24,6 +24,7 @@ import {
   isLivePaymentConfigured,
   startPlanCheckout,
 } from '../utils/payment';
+import { loadCoupons, type CouponItem } from '../utils/adminStore';
 
 interface PricingPlansViewProps {
   user: UserProfile;
@@ -36,7 +37,7 @@ interface PricingPlansViewProps {
   onLogout?: () => void;
 }
 
-const VALID_COUPON = 'MSU2027';
+const DEFAULT_COUPON_HINT = 'MSU2027';
 
 export const PricingPlansView: React.FC<PricingPlansViewProps> = ({
   user,
@@ -51,7 +52,7 @@ export const PricingPlansView: React.FC<PricingPlansViewProps> = ({
   );
   const [pendingPlan, setPendingPlan] = useState<PricingPlan | null>(null);
   const [couponInput, setCouponInput] = useState('');
-  const [couponApplied, setCouponApplied] = useState(false);
+  const [appliedCoupon, setAppliedCoupon] = useState<CouponItem | null>(null);
   const [couponError, setCouponError] = useState('');
   const [checkoutBusy, setCheckoutBusy] = useState(false);
   const [checkoutError, setCheckoutError] = useState('');
@@ -60,26 +61,28 @@ export const PricingPlansView: React.FC<PricingPlansViewProps> = ({
     billingCycle === 'monthly' ? plan.monthlyPrice : plan.seasonalPrice;
 
   const handlePlanClick = (plan: PricingPlan) => {
-    if (plan.id === 'starter') {
-      onSelectPlan('starter', billingCycle, 0);
-      return;
-    }
     setPendingPlan(plan);
     setCouponError('');
   };
 
   const handleApplyCoupon = () => {
-    if (couponInput.trim().toUpperCase() === VALID_COUPON) {
-      setCouponApplied(true);
+    const code = couponInput.trim().toUpperCase();
+    const matched = loadCoupons().find(
+      (c) => c.active && c.code.toUpperCase() === code
+    );
+    if (matched) {
+      setAppliedCoupon(matched);
       setCouponError('');
     } else {
-      setCouponApplied(false);
-      setCouponError('Geçersiz kod. Örnek indirim kodu: MSU2027');
+      setAppliedCoupon(null);
+      setCouponError(`Geçersiz veya pasif kod. Örnek kod: ${DEFAULT_COUPON_HINT}`);
     }
   };
 
   const pendingBasePrice = pendingPlan ? getPlanPrice(pendingPlan) : 0;
-  const discountAmount = couponApplied ? Math.round(pendingBasePrice * 0.15) : 0;
+  const discountAmount = appliedCoupon
+    ? Math.round(pendingBasePrice * (appliedCoupon.discountPercent / 100))
+    : 0;
   const finalPrice = Math.max(0, pendingBasePrice - discountAmount);
 
   return (
@@ -413,9 +416,9 @@ export const PricingPlansView: React.FC<PricingPlansViewProps> = ({
                       Uygula
                     </button>
                   </div>
-                  {couponApplied && (
+                  {appliedCoupon && (
                     <p className="mt-1 text-[11px] font-semibold text-emerald-700">
-                      ✓ MSU2027 kodu uygulandı (%15 indirim).
+                      ✓ {appliedCoupon.code} kodu uygulandı (%{appliedCoupon.discountPercent} indirim).
                     </p>
                   )}
                   {couponError && (
@@ -433,9 +436,9 @@ export const PricingPlansView: React.FC<PricingPlansViewProps> = ({
                       {pendingBasePrice.toLocaleString('tr-TR')} ₺
                     </span>
                   </div>
-                  {discountAmount > 0 && (
+                  {discountAmount > 0 && appliedCoupon && (
                     <div className="flex justify-between text-emerald-700">
-                      <span>MSU2027 İndirimi (%15)</span>
+                      <span>{appliedCoupon.code} İndirimi (%{appliedCoupon.discountPercent})</span>
                       <span className="font-mono font-semibold">
                         -{discountAmount.toLocaleString('tr-TR')} ₺
                       </span>
@@ -481,7 +484,7 @@ export const PricingPlansView: React.FC<PricingPlansViewProps> = ({
                       planName: pendingPlan.name,
                       billingCycle,
                       amountTry: finalPrice,
-                      couponCode: couponApplied ? 'MSU2027' : undefined,
+                      couponCode: appliedCoupon?.code,
                     });
                     setCheckoutBusy(false);
                     if (result.status === 'error') {

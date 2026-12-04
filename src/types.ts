@@ -155,6 +155,7 @@ export interface UserProfile {
   weeklyQuestionGoal: number;
   createdAt: string;
   isDemo?: boolean;
+  isAdmin?: boolean;
   subscription: SubscriptionInfo | null;
   exams: MockExam[];
   tasks: StudyTask[];
@@ -183,7 +184,8 @@ export type NavTab =
   | 'fyt'
   | 'practice'
   | 'pricing'
-  | 'profile';
+  | 'profile'
+  | 'admin';
 
 export interface PracticeQuestion {
   id: string;

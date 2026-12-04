@@ -4,7 +4,9 @@ import {
   Crown,
   KeyRound,
   LogOut,
+  MessageSquare,
   RotateCcw,
+  Send,
   Trash2,
   UserCog,
 } from 'lucide-react';
@@ -30,6 +32,7 @@ interface ProfileViewProps {
   onResetProgress: () => void;
   onLogout: () => void;
   onDeleteAccount: () => void;
+  onSubmitSupportRequest?: (input: { subject: string; message: string }) => void;
 }
 
 export const ProfileView: React.FC<ProfileViewProps> = ({
@@ -39,6 +42,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   onResetProgress,
   onLogout,
   onDeleteAccount,
+  onSubmitSupportRequest,
 }) => {
   const fullName = user.fullName;
   const city = user.city;
@@ -56,6 +60,9 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   } | null>(null);
 
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [supportSubject, setSupportSubject] = useState('');
+  const [supportMsg, setSupportMsg] = useState('');
+  const [supportSent, setSupportSent] = useState(false);
 
   const handlePasswordSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -382,6 +389,59 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               )}
             </div>
           </div>
+
+          {onSubmitSupportRequest && (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!supportSubject.trim() || !supportMsg.trim()) return;
+                onSubmitSupportRequest({
+                  subject: supportSubject,
+                  message: supportMsg,
+                });
+                setSupportSubject('');
+                setSupportMsg('');
+                setSupportSent(true);
+                setTimeout(() => setSupportSent(false), 3000);
+              }}
+              className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs space-y-3"
+            >
+              <div className="flex items-center gap-2">
+                <MessageSquare className="h-5 w-5 text-blue-600" />
+                <h3 className="font-display text-base font-bold text-slate-900">
+                  Yöneticiye Talep / Destek Gönder
+                </h3>
+              </div>
+              {supportSent && (
+                <div className="animate-subtle-pop rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-800">
+                  Talebiniz yönetici paneline iletildi!
+                </div>
+              )}
+              <input
+                type="text"
+                required
+                value={supportSubject}
+                onChange={(e) => setSupportSubject(e.target.value)}
+                placeholder="Konu (örn. Fatura, Soru Hatası, Kadro Önerisi)..."
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs outline-none focus:border-slate-900"
+              />
+              <textarea
+                rows={3}
+                required
+                value={supportMsg}
+                onChange={(e) => setSupportMsg(e.target.value)}
+                placeholder="Mesajınızı yazın..."
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs outline-none focus:border-slate-900"
+              />
+              <button
+                type="submit"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#1C1B1A] px-4 py-2 text-xs font-bold text-white hover:bg-black"
+              >
+                <Send className="h-3.5 w-3.5" />
+                Talebi Gönder
+              </button>
+            </form>
+          )}
         </div>
       </div>
     </div>

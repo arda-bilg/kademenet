@@ -12,10 +12,12 @@ import {
   LogOut,
   Menu,
   PenTool,
+  ShieldCheck,
   TrendingUp,
   UserCog,
   X,
 } from 'lucide-react';
+import { AdminView } from './components/AdminView';
 import { AuthView } from './components/AuthView';
 import { BrandLogo } from './components/BrandLogo';
 import { CountUp } from './components/CountUp';
@@ -76,6 +78,19 @@ import {
   saveAuthStore,
 } from './utils/auth';
 import { generateSmartAlerts } from './utils/scoring';
+import {
+  ADMIN_EMAIL,
+  loadCoupons,
+  loadSiteAnnouncements,
+  loadSupportRequests,
+  saveCoupons,
+  saveSiteAnnouncements,
+  saveSupportRequests,
+  submitSupportRequest,
+  type CouponItem,
+  type SiteAnnouncement,
+  type SupportRequestItem,
+} from './utils/adminStore';
 
 export function App() {
   const [store, setStore] = useState<AuthStoreState | null>(null);
@@ -90,6 +105,13 @@ export function App() {
   const [enteringApp, setEnteringApp] = useState(false);
   const [alertsDrawerOpen, setAlertsDrawerOpen] = useState(false);
   const [mountNowMs] = useState(() => Date.now());
+  const [coupons, setCoupons] = useState<CouponItem[]>(() => loadCoupons());
+  const [supportRequests, setSupportRequests] = useState<SupportRequestItem[]>(() =>
+    loadSupportRequests()
+  );
+  const [siteAnnouncements, setSiteAnnouncements] = useState<SiteAnnouncement[]>(() =>
+    loadSiteAnnouncements()
+  );
 
   useEffect(() => {
     let mounted = true;
@@ -193,7 +215,7 @@ export function App() {
   ): Promise<string | null> => {
     const normalized = email.trim().toLowerCase();
 
-    if (isSupabaseConfigured && supabase) {
+    if (isSupabaseConfigured && supabase && normalized !== ADMIN_EMAIL) {
       const { data, error } = await supabase.auth.signInWithPassword({
         email: normalized,
         password,
@@ -252,9 +274,18 @@ export function App() {
       return 'E-posta veya şifre hatalı. Lütfen tekrar deneyin.';
     }
     setStore((prev) => (prev ? { ...prev, currentUserId: user.id } : prev));
-    setActiveTab('dashboard');
-    window.history.pushState({ view: 'app', tab: 'dashboard' }, '', '#dashboard');
+    const landingTab: NavTab = user.isAdmin ? 'admin' : 'dashboard';
+    setActiveTab(landingTab);
+    window.history.pushState({ view: 'app', tab: landingTab }, '', `#${landingTab}`);
     return null;
+  };
+
+  const handleQuickAdminLogin = () => {
+    const adminUser = store.users.find((u) => u.isAdmin || u.email.toLowerCase() === ADMIN_EMAIL);
+    if (!adminUser) return;
+    setStore((prev) => (prev ? { ...prev, currentUserId: adminUser.id } : prev));
+    setActiveTab('admin');
+    window.history.pushState({ view: 'app', tab: 'admin' }, '', '#admin');
   };
 
   const handleResetPassword = async (
@@ -266,7 +297,7 @@ export function App() {
       return 'Lütfen kayıtlı e-posta adresinizi girin.';
     }
 
-    if (isSupabaseConfigured && supabase) {
+    if (isSupabaseConfigured && supabase && normalizedEmail !== ADMIN_EMAIL) {
       const { error } = await supabase.auth.resetPasswordForEmail(
         normalizedEmail,
         {
@@ -330,7 +361,7 @@ export function App() {
         }
       : null;
 
-    if (isSupabaseConfigured && supabase) {
+    if (isSupabaseConfigured && supabase && normalized !== ADMIN_EMAIL) {
       const { data, error } = await supabase.auth.signUp({
         email: normalized,
         password: input.password,
@@ -489,6 +520,7 @@ export function App() {
         onResetPassword={handleResetPassword}
         isCloudAuth={isSupabaseConfigured}
         onQuickDemoLogin={() => handleQuickDemoLogin(selectedTrack)}
+        onQuickAdminLogin={handleQuickAdminLogin}
         initialMode={authInitialMode}
         initialTrack={selectedTrack}
         selectedTrialPlan={selectedTrialPlan}
@@ -569,7 +601,15 @@ export function App() {
     allTargets.find((s) => s.id === currentUser.targetSchoolId) ??
     allTargets[0];
 
-  const smartAlerts = generateSmartAlerts(currentUser, MSU_SCHOOLS);
+  const smartAlerts = [
+    ...siteAnnouncements.map((a) => ({
+      id: a.id,
+      severity: a.severity,
+      title: `📢 ${a.title}`,
+      description: a.description,
+    })),
+    ...generateSmartAlerts(currentUser, MSU_SCHOOLS),
+  ];
   const urgentAlertCount = smartAlerts.filter(
     (a) => a.severity === 'danger' || a.severity === 'warning'
   ).length;
@@ -884,6 +924,19 @@ export function App() {
     { id: 'practice', label: 'Soru Çöz', icon: PenTool },
     { id: 'pricing', label: 'Üyelik Planları', icon: Crown },
     { id: 'profile', label: 'Hesabım', icon: UserCog },
+    ...(currentUser.isAdmin
+      ? [
+          {
+            id: 'admin' as NavTab,
+            label: 'Yönetim Paneli',
+            icon: ShieldCheck,
+            badge:
+              supportRequests.filter((r) => r.status !== 'cozuldu').length > 0
+                ? supportRequests.filter((r) => r.status !== 'cozuldu').length
+                : undefined,
+          },
+        ]
+      : []),
   ];
 
   const selectTab = (tab: NavTab) => {
@@ -1277,6 +1330,66 @@ export function App() {
               onResetProgress={handleResetProgress}
               onLogout={handleLogout}
               onDeleteAccount={handleDeleteAccount}
+              onSubmitSupportRequest={({ subject, message }) => {
+                const next = submitSupportRequest({
+                  userName: currentUser.fullName,
+                  userEmail: currentUser.email,
+                  subject,
+                  message,
+                });
+                setSupportRequests(next);
+              }}
+            />
+          )}
+
+          {activeTab === 'admin' && currentUser.isAdmin && (
+            <AdminView
+              users={store.users}
+              coupons={coupons}
+              requests={supportRequests}
+              announcements={siteAnnouncements}
+              onAdminUpdateUserPlan={(userId, planId, billingCycle, pricePaid) => {
+                setStore((prev) => {
+                  if (!prev) return prev;
+                  return {
+                    ...prev,
+                    users: prev.users.map((u) =>
+                      u.id === userId
+                        ? {
+                            ...u,
+                            subscription: {
+                              planId,
+                              billingCycle,
+                              activatedAt: new Date().toISOString().slice(0, 10),
+                              pricePaid,
+                            },
+                          }
+                        : u
+                    ),
+                  };
+                });
+              }}
+              onAdminDeleteUser={(userId) => {
+                setStore((prev) => {
+                  if (!prev) return prev;
+                  return {
+                    ...prev,
+                    users: prev.users.filter((u) => u.id !== userId),
+                  };
+                });
+              }}
+              onUpdateCoupons={(next) => {
+                saveCoupons(next);
+                setCoupons(next);
+              }}
+              onUpdateRequests={(next) => {
+                saveSupportRequests(next);
+                setSupportRequests(next);
+              }}
+              onUpdateAnnouncements={(next) => {
+                saveSiteAnnouncements(next);
+                setSiteAnnouncements(next);
+              }}
             />
           )}
           </div>

@@ -6,6 +6,7 @@ import {
 } from '../data/msuData';
 import { buildKpssTopics, KPSS_STARTER_TASKS } from '../data/kpssData';
 import type { ExamTrack, Gender, StudyTask, UserProfile } from '../types';
+import { ADMIN_EMAIL, ADMIN_PASSWORD_PLAIN } from './adminStore';
 
 export const AUTH_STORAGE_KEY = 'msu_plus_auth_v1';
 const LEGACY_STORAGE_KEY = 'msu_kocplus_state_v1';
@@ -42,6 +43,37 @@ export function getInitials(fullName: string): string {
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 }
 
+export function createAdminMember(passwordHash: string): UserProfile {
+  return {
+    id: 'user-admin-kademenet',
+    examTrack: 'msu',
+    fullName: 'Sistem Yöneticisi',
+    email: ADMIN_EMAIL,
+    passwordHash,
+    avatarInitials: 'SY',
+    city: 'Ankara',
+    gender: 'Erkek',
+    targetSchoolId: 'hho-say',
+    targetExamDate: '2027-02-28',
+    weeklyQuestionGoal: 750,
+    createdAt: '2026-12-01',
+    isAdmin: true,
+    subscription: {
+      planId: 'pro-kombo',
+      billingCycle: 'seasonal',
+      activatedAt: '2026-12-01',
+      pricePaid: 4308,
+    },
+    exams: [],
+    tasks: [],
+    topics: buildTopics(),
+    dailyLogs: [],
+    fytRecords: [],
+    interviewChecklist: {},
+    personalNotes: [],
+  };
+}
+
 export async function loadInitialAuthStore(): Promise<AuthStoreState> {
   try {
     localStorage.removeItem(LEGACY_STORAGE_KEY);
@@ -51,6 +83,7 @@ export async function loadInitialAuthStore(): Promise<AuthStoreState> {
       if (Array.isArray(parsed.users) && parsed.users.length > 0) {
         const migratedUsers: UserProfile[] = parsed.users.map((u) => ({
           ...u,
+          isAdmin: u.isAdmin ?? u.email.toLowerCase() === ADMIN_EMAIL,
           subscription:
             u.subscription !== undefined
               ? u.subscription
@@ -63,6 +96,10 @@ export async function loadInitialAuthStore(): Promise<AuthStoreState> {
                   }
                 : null,
         }));
+        if (!migratedUsers.some((u) => u.email.toLowerCase() === ADMIN_EMAIL)) {
+          const adminHash = await hashPassword(ADMIN_PASSWORD_PLAIN);
+          migratedUsers.push(createAdminMember(adminHash));
+        }
         return {
           currentUserId: parsed.currentUserId ?? null,
           users: migratedUsers,
@@ -75,9 +112,11 @@ export async function loadInitialAuthStore(): Promise<AuthStoreState> {
 
   const demoHash = await hashPassword(DEMO_PASSWORD_PLAIN);
   const demoUser = createDemoMember(demoHash);
+  const adminHash = await hashPassword(ADMIN_PASSWORD_PLAIN);
+  const adminUser = createAdminMember(adminHash);
   return {
     currentUserId: null,
-    users: [demoUser],
+    users: [demoUser, adminUser],
   };
 }
 
