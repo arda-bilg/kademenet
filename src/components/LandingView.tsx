@@ -5,7 +5,6 @@ import {
   CalendarDays,
   Check,
   Dumbbell,
-  GraduationCap,
   Pause,
   Play,
   Plus,
@@ -17,6 +16,7 @@ import { KPSS_PRICING_PLANS, KPSS_TARGETS } from '../data/kpssData';
 import type { BillingCycle, ExamTrack, PlanId } from '../types';
 import { InfoPageView, type InfoPageSlug } from './InfoPageView';
 import { Reveal } from './Reveal';
+import { BrandLogo } from './BrandLogo';
 import { CountUp } from './CountUp';
 
 interface LandingViewProps {
@@ -299,13 +299,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
       >
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
           <div className="flex items-center gap-2.5">
-            <div
-              className={`flex h-8 w-8 items-center justify-center rounded-lg text-white ${
-                isKpss ? 'bg-emerald-700' : 'bg-blue-700'
-              }`}
-            >
-              <GraduationCap className="h-4.5 w-4.5" />
-            </div>
+            <BrandLogo isKpss={isKpss} size={32} className="shrink-0" />
             <span className="font-display text-lg font-extrabold tracking-tight text-slate-900">
               kademeNET
             </span>

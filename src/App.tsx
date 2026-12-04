@@ -17,6 +17,7 @@ import {
   X,
 } from 'lucide-react';
 import { AuthView } from './components/AuthView';
+import { BrandLogo } from './components/BrandLogo';
 import { CountUp } from './components/CountUp';
 import { DashboardView } from './components/DashboardView';
 import { ExamsView } from './components/ExamsView';
@@ -945,9 +946,7 @@ export function App() {
           {/* Brand */}
           <div className="flex items-center justify-between border-b border-slate-100 px-5 py-5">
             <div className="flex items-center gap-2.5">
-              <div className={`flex h-9 w-9 items-center justify-center rounded-xl text-white shadow-xs ${accentBg}`}>
-                <GraduationCap className="h-5 w-5" />
-              </div>
+              <BrandLogo isKpss={isKpssUser} size={36} className="shrink-0" />
               <div>
                 <div className="font-display text-lg font-extrabold tracking-tight text-slate-900">
                   kademeNET

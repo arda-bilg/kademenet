@@ -4,7 +4,6 @@ import {
   ArrowRight,
   Eye,
   EyeOff,
-  GraduationCap,
   Lock,
   Mail,
   MapPin,
@@ -12,6 +11,7 @@ import {
   UserPlus,
 } from 'lucide-react';
 import { MSU_SCHOOLS } from '../data/msuData';
+import { BrandLogo } from './BrandLogo';
 import { KPSS_TARGETS } from '../data/kpssData';
 import type { ExamTrack, Gender, PlanId } from '../types';
 
@@ -184,9 +184,7 @@ export const AuthView: React.FC<AuthViewProps> = ({
           )}
 
           <div className="flex items-center gap-2">
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#1C1B1A] text-white">
-              <GraduationCap className="h-4 w-4" />
-            </div>
+            <BrandLogo isKpss={regTrack === 'kpss-ortaogretim'} size={28} />
             <span className="font-display text-base font-extrabold tracking-tight">
               kademeNET
             </span>

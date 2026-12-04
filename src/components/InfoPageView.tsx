@@ -14,6 +14,7 @@ import {
   Scale,
 } from 'lucide-react';
 import type { ExamTrack, PlanId } from '../types';
+import { BrandLogo } from './BrandLogo';
 
 export type InfoPageSlug =
   | 'about'
@@ -434,6 +435,7 @@ export const InfoPageView: React.FC<InfoPageViewProps> = ({
               Ana Sayfaya Dön
             </button>
             <div className="hidden items-center gap-2.5 sm:flex">
+              <BrandLogo isKpss={isKpss} size={32} />
               <div>
                 <div className="font-display font-extrabold text-2xl leading-none tracking-tight text-slate-900">
                   kademeNET
