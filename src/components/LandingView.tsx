@@ -1139,7 +1139,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                Yıllık Paket (12 Ay • 2 Ay Bedava)
+                Yıllık
               </button>
               <button
                 type="button"
@@ -1150,7 +1150,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                Aylık Ödeme
+                Aylık
               </button>
             </div>
           </div>

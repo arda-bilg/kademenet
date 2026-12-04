@@ -168,7 +168,7 @@ export const PricingPlansView: React.FC<PricingPlansViewProps> = ({
                   : 'text-slate-500 hover:text-slate-900'
               }`}
             >
-              Aylık Ödeme
+              Aylık
             </button>
             <button
               type="button"
@@ -180,7 +180,7 @@ export const PricingPlansView: React.FC<PricingPlansViewProps> = ({
               }`}
             >
               <BadgePercent className="h-4 w-4" />
-              Yıllık Paket (12 Ay • 2 Ay Bedava)
+              Yıllık
             </button>
           </div>
         </div>
