@@ -1317,10 +1317,11 @@ export function App() {
                   Şimdilik yeni bir uyarı yok. Tempon stabil ilerliyor!
                 </div>
               ) : (
-                smartAlerts.map((al) => (
+                smartAlerts.map((al, idx) => (
                   <div
                     key={al.id}
-                    className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 text-xs"
+                    className="animate-stagger-card rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 text-xs"
+                    style={{ animationDelay: `${idx * 60}ms` }}
                   >
                     <div className="font-bold text-slate-900">{al.title}</div>
                     <p className="mt-1 leading-relaxed text-slate-600">{al.description}</p>

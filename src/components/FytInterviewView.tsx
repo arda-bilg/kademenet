@@ -322,7 +322,8 @@ export const FytInterviewView: React.FC<FytInterviewViewProps> = ({
             </p>
           </div>
           <span
-            className={`rounded-full px-3 py-1 text-xs font-bold ${
+            key={bmiStatus}
+            className={`animate-subtle-pop rounded-full px-3 py-1 text-xs font-bold ${
               bmiStatus === 'uygun'
                 ? 'bg-emerald-100 text-emerald-700'
                 : bmiStatus === 'sinirda'

@@ -243,7 +243,10 @@ export const TargetsView: React.FC<TargetsViewProps> = ({
                         {isKpss ? 'KPSS-P94' : `MSÜ-${school.puanTuru}`}
                       </span>
                       {isTarget && (
-                        <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-600">
+                        <span
+                          key={user.targetSchoolId}
+                          className="animate-target-pulse inline-flex items-center gap-1 rounded-md bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-blue-700"
+                        >
                           <Target className="h-3 w-3" />
                           Aktif Hedefin
                         </span>

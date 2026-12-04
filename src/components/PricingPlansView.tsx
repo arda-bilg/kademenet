@@ -347,7 +347,7 @@ export const PricingPlansView: React.FC<PricingPlansViewProps> = ({
                       onClick={() => handlePlanClick(plan)}
                       className={`flex w-full items-center justify-center gap-1.5 rounded-xl py-3 text-xs font-bold transition ${
                         isHighlighted
-                          ? 'bg-blue-600 text-white hover:bg-blue-700'
+                          ? 'animate-shimmer-sweep relative overflow-hidden bg-blue-600 text-white hover:bg-blue-700'
                           : 'bg-blue-600 text-white hover:bg-blue-700'
                       }`}
                     >

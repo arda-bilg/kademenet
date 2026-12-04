@@ -934,37 +934,55 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                   )}
 
                   {submitted && (
-                    <div className="animate-subtle-pop flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-5">
-                      <div className="flex flex-wrap items-center gap-6">
-                        <div>
-                          <div className="text-xs font-semibold text-emerald-800">
-                            {category === 'Deneme' ? 'Deneme Netin' : 'Test Netin'}
+                    <div className="animate-subtle-pop space-y-3 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-5">
+                      <div className="flex flex-wrap items-center justify-between gap-4">
+                        <div className="flex flex-wrap items-center gap-6">
+                          <div>
+                            <div className="text-xs font-semibold text-emerald-800">
+                              {category === 'Deneme' ? 'Deneme Netin' : 'Test Netin'}
+                            </div>
+                            <div className="font-mono text-3xl font-bold text-emerald-950">
+                              {net.toFixed(2)}
+                            </div>
                           </div>
-                          <div className="font-mono text-3xl font-bold text-emerald-950">
-                            {net.toFixed(2)}
+                          <div className="flex gap-4 text-xs font-semibold">
+                            <span className="text-emerald-700">✓ {correctCount} Doğru</span>
+                            <span className="text-rose-700">✕ {wrongCount} Yanlış</span>
+                            <span className="text-slate-500">○ {blankCount} Boş</span>
                           </div>
                         </div>
-                        <div className="flex gap-4 text-xs font-semibold">
-                          <span className="text-emerald-700">✓ {correctCount} Doğru</span>
-                          <span className="text-rose-700">✕ {wrongCount} Yanlış</span>
-                          <span className="text-slate-500">○ {blankCount} Boş</span>
-                        </div>
-                      </div>
 
-                      <button
-                        type="button"
-                        disabled={syncedToDaily || correctCount + wrongCount === 0}
-                        onClick={handleSync}
-                        className={`rounded-xl px-4 py-2 text-xs font-bold transition ${
-                          syncedToDaily
-                            ? 'bg-emerald-700 text-white'
-                            : 'bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-40'
-                        }`}
-                      >
-                        {syncedToDaily
-                          ? 'Günlük Soru Sayacına İşlendi ✓'
-                          : 'Çözülenleri Günlük Takibe Aktar'}
-                      </button>
+                        <button
+                          type="button"
+                          disabled={syncedToDaily || correctCount + wrongCount === 0}
+                          onClick={handleSync}
+                          className={`rounded-xl px-4 py-2 text-xs font-bold transition ${
+                            syncedToDaily
+                              ? 'bg-emerald-700 text-white'
+                              : 'bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-40'
+                          }`}
+                        >
+                          {syncedToDaily
+                            ? 'Günlük Soru Sayacına İşlendi ✓'
+                            : 'Çözülenleri Günlük Takibe Aktar'}
+                        </button>
+                      </div>
+                      {questions.length > 0 && (
+                        <div className="flex h-2 w-full overflow-hidden rounded-full bg-slate-200">
+                          <div
+                            className="animate-bar-fill h-full bg-emerald-500"
+                            style={{ width: `${(correctCount / questions.length) * 100}%` }}
+                          />
+                          <div
+                            className="animate-bar-fill h-full bg-rose-500"
+                            style={{ width: `${(wrongCount / questions.length) * 100}%` }}
+                          />
+                          <div
+                            className="animate-bar-fill h-full bg-slate-400"
+                            style={{ width: `${(blankCount / questions.length) * 100}%` }}
+                          />
+                        </div>
+                      )}
                     </div>
                   )}
 

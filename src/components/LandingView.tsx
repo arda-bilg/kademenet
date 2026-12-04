@@ -1222,7 +1222,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
                     onClick={() => onStartTrial(plan.id, selectedTrack)}
                     className={`mt-6 w-full rounded-lg py-2.5 text-xs font-semibold transition active:scale-[0.98] ${
                       isHighlighted
-                        ? primaryBtn
+                        ? `animate-shimmer-sweep relative overflow-hidden ${primaryBtn}`
                         : 'border border-slate-300 bg-white text-slate-800 hover:bg-slate-50'
                     }`}
                   >
