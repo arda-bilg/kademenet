@@ -632,7 +632,14 @@ export const LandingView: React.FC<LandingViewProps> = ({
                 <div className="p-5">
                   <div className="flex justify-center rounded-lg border border-slate-200 bg-slate-50 p-3">
                     <svg viewBox="0 0 300 140" width="280" height="130" xmlns="http://www.w3.org/2000/svg">
-                      <polygon points="35,120 245,120 115,24" fill="none" stroke="#0f172a" strokeWidth="2" />
+                      <polygon
+                        points="35,120 245,120 115,24"
+                        fill="none"
+                        stroke="#0f172a"
+                        strokeWidth="2"
+                        pathLength={100}
+                        className="animate-draw-line"
+                      />
                       <line x1="115" y1="24" x2="115" y2="120" stroke="#1d4ed8" strokeWidth="1.5" strokeDasharray="4,3" />
                       <rect x="115" y="108" width="12" height="12" fill="none" stroke="#1d4ed8" strokeWidth="1.2" />
                       <text x="24" y="132" fontSize="11" fill="#0f172a" fontFamily="monospace">B</text>

@@ -17,6 +17,7 @@ import {
   X,
 } from 'lucide-react';
 import { AuthView } from './components/AuthView';
+import { CountUp } from './components/CountUp';
 import { DashboardView } from './components/DashboardView';
 import { ExamsView } from './components/ExamsView';
 import { FytInterviewView } from './components/FytInterviewView';
@@ -1038,7 +1039,7 @@ export function App() {
               <GraduationCap className="h-4 w-4" />
             </div>
             <div className="mt-1 font-mono text-lg font-extrabold tabular-nums text-slate-900">
-              {diffDays} Gün Kaldı
+              <CountUp end={diffDays} durationMs={750} suffix=" Gün Kaldı" />
             </div>
             <div className="text-[10px] text-slate-500">
               Hedef Tarih: {currentUser.targetExamDate}

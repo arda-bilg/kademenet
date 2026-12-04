@@ -450,8 +450,8 @@ export const ExamsView: React.FC<ExamsViewProps> = ({
                 ] as const)
             ).map(([code, label]) => (
               <div
-                key={code}
-                className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2"
+                key={`${code}-${simScores[code].toFixed(2)}`}
+                className="animate-score-flash rounded-xl border border-slate-200 bg-slate-50 px-3 py-2"
               >
                 <div className="text-[10px] font-semibold text-slate-500">
                   {label}

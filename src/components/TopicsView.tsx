@@ -1,4 +1,4 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
 import { BookOpenCheck, Search, Star } from 'lucide-react';
 import type {
   UserProfile,

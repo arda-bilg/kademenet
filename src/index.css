@@ -225,6 +225,35 @@
   animation: pulseSoft 1.5s ease-in-out infinite;
 }
 
+@keyframes opticPop {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.13);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes scoreFlash {
+  0% {
+    background-color: rgba(37, 99, 235, 0.14);
+  }
+  100% {
+    background-color: #f8fafc;
+  }
+}
+
+.animate-optic-pop {
+  animation: opticPop 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-score-flash {
+  animation: scoreFlash 0.42s ease-out both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

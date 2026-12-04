@@ -655,7 +655,7 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                   {dayTasks.map((task) => (
                     <div
                       key={task.id}
-                      className={`rounded-xl border p-3 transition ${
+                      className={`rounded-xl border p-3 transition-all duration-300 ${
                         task.completed
                           ? 'border-emerald-200 bg-emerald-50/40'
                           : 'border-slate-200 bg-slate-50/40'
@@ -682,7 +682,7 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                               </span>
                             </div>
                             <div
-                              className={`mt-1 text-xs font-semibold ${
+                              className={`mt-1 text-xs font-semibold transition-all duration-300 ${
                                 task.completed
                                   ? 'text-slate-500 line-through'
                                   : 'text-slate-900'

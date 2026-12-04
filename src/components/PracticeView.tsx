@@ -1191,10 +1191,12 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
 
                                 return (
                                   <button
-                                    key={item.id}
+                                    key={`${item.id}-${ans ?? 'empty'}`}
                                     type="button"
                                     onClick={() => setCurrentQuestionIndex(idx)}
                                     className={`flex items-center justify-between rounded-lg border px-2 py-1.5 font-mono text-[11px] font-bold transition ${pillClass} ${
+                                      ans !== undefined ? 'animate-optic-pop' : ''
+                                    } ${
                                       isCurrent ? 'ring-2 ring-slate-900 ring-offset-1' : ''
                                     }`}
                                   >
@@ -1230,10 +1232,12 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
 
                         return (
                           <button
-                            key={item.id}
+                            key={`${item.id}-${ans ?? 'empty'}`}
                             type="button"
                             onClick={() => setCurrentQuestionIndex(idx)}
                             className={`flex items-center justify-between rounded-lg border px-2 py-1.5 font-mono text-[11px] font-bold transition ${pillClass} ${
+                              ans !== undefined ? 'animate-optic-pop' : ''
+                            } ${
                               isCurrent ? 'ring-2 ring-slate-900 ring-offset-1' : ''
                             }`}
                           >
