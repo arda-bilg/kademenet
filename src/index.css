@@ -229,17 +229,6 @@
   html {
     scroll-behavior: auto;
   }
-  .animate-page-enter,
-  .animate-hero-slide-right,
-  .animate-hero-delay-1,
-  .animate-hero-delay-2,
-  .animate-stagger-card,
-  .animate-point-pop,
-  .animate-draw-line,
-  .animate-bar-fill,
-  .animate-pulse-soft {
-    animation: none;
-  }
   .scroll-reveal {
     opacity: 1;
     transform: none;
