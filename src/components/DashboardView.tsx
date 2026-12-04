@@ -12,7 +12,6 @@ import {
   Plus,
   Send,
   ShieldAlert,
-  Sparkles,
   Target,
   TrendingDown,
   TrendingUp,
@@ -143,28 +142,28 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       {/* 4 Özet KPI Kartı */}
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {/* Card 1 */}
-        <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
+        <div className="animate-page-enter border border-slate-200 bg-white p-5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+            <span className="font-mono text-[11px] font-semibold uppercase tracking-wide text-slate-600">
               {isKpss ? 'Son KPSS GY-GK Neti' : 'Son MSÜ Deneme Neti'}
             </span>
-            <span className="rounded-lg bg-slate-100 p-2 text-slate-700">
+            <span className="border border-slate-200 bg-slate-100 p-2 text-slate-900">
               <Activity className="h-4 w-4" />
             </span>
           </div>
           <div className="mt-2 flex items-baseline gap-2.5">
-            <span className="font-mono text-3xl font-bold text-slate-900">
+            <span className="font-mono text-3xl font-bold tabular-nums text-slate-900">
               {latestNets ? latestNets.toplam.toFixed(2) : '0.00'}
             </span>
-            <span className="text-xs text-slate-400">/ 120 soru</span>
+            <span className="text-xs text-slate-600">/ 120 soru</span>
           </div>
           <div className="mt-2.5 flex items-center justify-between text-xs">
             {netDelta !== null ? (
               <span
-                className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-semibold ${
+                className={`inline-flex items-center gap-1 border px-2 py-0.5 font-semibold ${
                   netDelta >= 0
-                    ? 'bg-emerald-50 text-emerald-700'
-                    : 'bg-rose-50 text-rose-700'
+                    ? 'border-emerald-600/30 bg-emerald-50 text-emerald-600'
+                    : 'border-rose-200 bg-rose-50 text-rose-700'
                 }`}
               >
                 {netDelta >= 0 ? (
@@ -175,7 +174,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 {netDelta >= 0 ? `+${netDelta}` : netDelta} net önceki denemeye göre
               </span>
             ) : (
-              <span className="text-slate-400">
+              <span className="text-slate-600">
                 {latestExam ? 'İlk deneme kaydı' : 'Henüz deneme girilmedi'}
               </span>
             )}
@@ -183,20 +182,20 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
 
         {/* Card 2 */}
-        <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
+        <div className="border border-slate-200 bg-white p-5">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+            <span className="font-mono text-[11px] font-semibold uppercase tracking-wide text-slate-600">
               {isKpss ? 'Tahmini KPSS P94' : `Tahmini MSÜ-${targetSchool.puanTuru}`}
             </span>
-            <span className="rounded-lg bg-amber-50 p-2 text-amber-700">
+            <span className="border border-slate-200 bg-slate-100 p-2 text-blue-600">
               <Target className="h-4 w-4" />
             </span>
           </div>
           <div className="mt-2 flex items-baseline gap-2.5">
-            <span className="font-mono text-3xl font-bold text-slate-900">
+            <span className="font-mono text-3xl font-bold tabular-nums text-slate-900">
               {latestScores ? currentTargetScore.toFixed(2) : '-'}
             </span>
-            <span className="text-xs text-slate-400">
+            <span className="text-xs text-slate-600">
               Taban: {targetCutoff.toFixed(2)}
             </span>
           </div>
@@ -204,7 +203,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             {latestScores ? (
               <span
                 className={`font-semibold ${
-                  scoreGap >= 0 ? 'text-emerald-700' : 'text-amber-700'
+                  scoreGap >= 0 ? 'text-emerald-600' : 'text-rose-700'
                 }`}
               >
                 {scoreGap >= 0
@@ -212,33 +211,33 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   : `Hedefe ${Math.abs(scoreGap).toFixed(2)} puan kaldı`}
               </span>
             ) : (
-              <span className="text-slate-400">Deneme girince hesaplanır</span>
+              <span className="text-slate-600">Deneme girince hesaplanır</span>
             )}
           </div>
         </div>
 
         {/* Card 3 */}
-        <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
+        <div className="border border-slate-200 bg-white p-5">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+            <span className="font-mono text-[11px] font-semibold uppercase tracking-wide text-slate-600">
               Haftalık Soru & Süre
             </span>
-            <span className="rounded-lg bg-blue-50 p-2 text-blue-700">
+            <span className="border border-slate-200 bg-slate-100 p-2 text-emerald-600">
               <Flame className="h-4 w-4" />
             </span>
           </div>
           <div className="mt-2 flex items-baseline gap-2">
-            <span className="font-mono text-3xl font-bold text-slate-900">
+            <span className="font-mono text-3xl font-bold tabular-nums text-slate-900">
               {weeklyQuestions}
             </span>
-            <span className="text-xs text-slate-400">
+            <span className="text-xs text-slate-600">
               / {user.weeklyQuestionGoal} soru
             </span>
           </div>
           <div className="mt-2.5">
-            <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+            <div className="h-1.5 w-full overflow-hidden bg-slate-100">
               <div
-                className="h-full rounded-full bg-blue-600 transition-all"
+                className={`h-full transition-all ${isKpss ? 'bg-emerald-600' : 'bg-blue-600'}`}
                 style={{
                   width: `${Math.min(
                     100,
@@ -300,12 +299,12 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       </section>
 
       {/* Akıllı Trend Uyarıları */}
-      <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
+      <section className="border border-slate-200 bg-white p-5">
         <div className="mb-3 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Sparkles className="h-5 w-5 text-amber-500" />
-            <h2 className="font-display text-base font-bold text-slate-900">
-              Akıllı Trend Uyarıları & Öneriler
+            <TrendingUp className="h-5 w-5 text-blue-600" />
+            <h2 className="font-display font-extrabold text-xl text-slate-900">
+              Akıllı Trend Uyarıları &amp; Öneriler
             </h2>
           </div>
           <span className="text-xs text-slate-500">
@@ -324,7 +323,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             {alerts.map((alert) => {
               const styles = {
                 danger: 'border-rose-200 bg-rose-50/70 text-rose-950',
-                warning: 'border-amber-200 bg-amber-50/70 text-amber-950',
+                warning: 'border-slate-200 bg-slate-100 text-slate-900',
                 success: 'border-emerald-200 bg-emerald-50/70 text-emerald-950',
                 info: 'border-blue-200 bg-blue-50/70 text-blue-950',
               }[alert.severity];
@@ -466,7 +465,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
             <button
               type="submit"
-              className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-slate-900 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800"
+              className="flex w-full items-center justify-center gap-1.5 bg-blue-600 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700"
             >
               <Plus className="h-4 w-4" />
               {logSavedFlash ? 'Kaydedildi ✓' : 'Bugüne Ekle'}
@@ -546,7 +545,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                         {task.topic}
                       </div>
                       <div className="text-[11px] text-slate-500">
-                        {task.resource} • {task.durationMinutes} dk
+                        {task.durationMinutes} dk
                       </div>
                     </div>
                   </div>
@@ -623,7 +622,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               />
               <button
                 type="submit"
-                className="inline-flex items-center gap-1 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+                className="inline-flex items-center gap-1 bg-blue-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-blue-700"
               >
                 <Send className="h-3.5 w-3.5" />
                 Ekle

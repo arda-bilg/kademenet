@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import type { MockExam } from '../types';
 import { calcExamNets, getSortedExams } from '../utils/scoring';
 
@@ -105,7 +105,7 @@ export const NetTrendChart: React.FC<NetTrendChartProps> = ({
                 onClick={() => setSelectedSeries(key)}
                 className={`rounded-lg px-2.5 py-1 text-xs font-medium transition ${
                   active
-                    ? 'bg-slate-900 text-white shadow-xs'
+                    ? 'bg-blue-600 text-white shadow-xs'
                     : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                 }`}
               >

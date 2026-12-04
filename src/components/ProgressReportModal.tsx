@@ -59,7 +59,7 @@ export const ProgressReportModal: React.FC<ProgressReportModalProps> = ({
   const latestNote = user.personalNotes[0];
 
   const summaryText = [
-    `*Kademe Kişisel Gelişim Raporu*`,
+    `*kademeNET Kişisel Gelişim Raporu*`,
     `Aday: ${user.fullName} (${user.city})`,
     `Hedef Kurum: ${targetSchool.name} (${targetSchool.puanTuru})`,
     ``,
@@ -90,11 +90,11 @@ export const ProgressReportModal: React.FC<ProgressReportModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/55 p-4 backdrop-blur-xs">
-      <div className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-slate-200 bg-white shadow-2xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-xs">
+      <div className="animate-modal-pop max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-slate-200 bg-white shadow-2xl">
         <div className="no-print flex items-center justify-between border-b border-slate-100 px-6 py-4">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900 text-amber-400">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-600 text-white">
               <ShieldCheck className="h-5 w-5" />
             </div>
             <div>
@@ -108,6 +108,7 @@ export const ProgressReportModal: React.FC<ProgressReportModalProps> = ({
           </div>
           <button
             type="button"
+            aria-label="Raporu kapat"
             onClick={onClose}
             className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
           >
@@ -116,10 +117,10 @@ export const ProgressReportModal: React.FC<ProgressReportModalProps> = ({
         </div>
 
         <div className="space-y-5 p-6">
-          <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl bg-slate-900 p-5 text-white">
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl bg-blue-600 p-5 text-white">
             <div>
-              <span className="text-xs font-semibold uppercase tracking-wider text-amber-400">
-                Kademe Gelişim Özeti
+              <span className="text-xs font-semibold uppercase tracking-wider text-white">
+                kademeNET Gelişim Özeti
               </span>
               <h4 className="font-display mt-1 text-xl font-bold">
                 {user.fullName}
@@ -133,7 +134,7 @@ export const ProgressReportModal: React.FC<ProgressReportModalProps> = ({
               <div className="text-[11px] text-slate-300">
                 Hedef Taban ({targetSchool.puanTuru})
               </div>
-              <div className="font-mono text-lg font-bold text-amber-300">
+              <div className="font-mono text-lg font-bold text-white">
                 {targetCutoff.toFixed(2)}
               </div>
             </div>
@@ -168,7 +169,7 @@ export const ProgressReportModal: React.FC<ProgressReportModalProps> = ({
               <div className="text-[11px] font-medium text-slate-500">
                 Program Uyumu
               </div>
-              <div className="font-mono mt-1 text-lg font-bold text-amber-700">
+              <div className="font-mono mt-1 text-lg font-bold text-blue-600">
                 %{taskRatio}
               </div>
             </div>
@@ -226,11 +227,11 @@ export const ProgressReportModal: React.FC<ProgressReportModalProps> = ({
           )}
 
           {latestNote && (
-            <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-4 text-xs">
-              <div className="font-semibold text-amber-900">
+            <div className="rounded-xl border border-slate-200 bg-slate-100 p-4 text-xs">
+              <div className="font-semibold text-slate-600">
                 Son Çalışma Notum ({latestNote.date})
               </div>
-              <p className="mt-1 leading-relaxed text-amber-950">
+              <p className="mt-1 leading-relaxed text-slate-900">
                 {latestNote.text}
               </p>
             </div>
@@ -257,7 +258,7 @@ export const ProgressReportModal: React.FC<ProgressReportModalProps> = ({
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700"
             >
               <Printer className="h-4 w-4" />
               PDF / Yazdır

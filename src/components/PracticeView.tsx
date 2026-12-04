@@ -1,13 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import {
+  Bookmark,
   CheckCircle2,
   Clock,
   Crown,
   HelpCircle,
   Lock,
+  PenTool,
   Play,
   RotateCcw,
-  Sparkles,
+  Trash2,
   XCircle,
 } from 'lucide-react';
 import {
@@ -48,9 +50,20 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
     !isPaidPro &&
     user.subscription?.planId === 'harp-plus' &&
     user.subscription.pricePaid > 0;
-  const isTrialOnly = !isPaidPro && !isPaidStandard;
+  const isPaidStarter =
+    !isPaidPro &&
+    !isPaidStandard &&
+    user.subscription?.planId === 'starter' &&
+    user.subscription.pricePaid > 0;
+  const isTrialOnly = !isPaidPro && !isPaidStandard && !isPaidStarter;
 
-  const dailyLimit = isPaidPro ? 500 : isPaidStandard ? 240 : 120;
+  const dailyLimit = isPaidPro
+    ? 500
+    : isPaidStandard
+      ? 240
+      : isPaidStarter
+        ? 120
+        : 60;
   const todayStr = new Date().toISOString().slice(0, 10);
   const todayLog = user.dailyLogs.find((l) => l.date === todayStr);
   const todaySolvedCount = todayLog
@@ -61,6 +74,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
     : 0;
   const remainingDaily = Math.max(0, dailyLimit - todaySolvedCount);
 
+  const [solveMode, setSolveMode] = useState<'deneme' | 'konu'>('deneme');
   const [category, setCategory] = useState<PracticeCategory>('Deneme');
   const [selectedTopic, setSelectedTopic] = useState<PracticeTopicMeta | null>(
     null
@@ -76,10 +90,32 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
   const [secondsElapsed, setSecondsElapsed] = useState(0);
   const [timerRunning, setTimerRunning] = useState(false);
   const [syncedToDaily, setSyncedToDaily] = useState(false);
+  const [timedMode, setTimedMode] = useState(false);
+  const [flaggedIds, setFlaggedIds] = useState<Record<string, boolean>>({});
+  const [showWrongBank, setShowWrongBank] = useState(false);
+  const [reviewingWrongBank, setReviewingWrongBank] = useState(false);
 
-  const availableCategories: PracticeCategory[] = isKpss
-    ? ['Deneme', 'Türkçe', 'Matematik', 'Sosyal']
-    : ['Deneme', 'Türkçe', 'Matematik', 'Sosyal', 'Fen'];
+  const wrongStorageKey = `kademenet_wrong_bank_${user.id}_${track}`;
+  const [wrongBank, setWrongBank] = useState<PracticeQuestion[]>(() => {
+    try {
+      const raw = localStorage.getItem(wrongStorageKey);
+      return raw ? (JSON.parse(raw) as PracticeQuestion[]) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(wrongStorageKey, JSON.stringify(wrongBank));
+    } catch {
+      // ignore storage errors
+    }
+  }, [wrongStorageKey, wrongBank]);
+
+  const subjectCategories: PracticeCategory[] = isKpss
+    ? ['Türkçe', 'Matematik', 'Sosyal']
+    : ['Türkçe', 'Matematik', 'Sosyal', 'Fen'];
 
   const topics = getTopicsForCategory(track, category);
   const showTopicsStep = category !== 'Deneme' && selectedTopic === null;
@@ -92,9 +128,16 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
         isKpss
       );
 
-  const isTestLocked = (minTier: 'trial' | 'standard' | 'pro') => {
+  const isTestLocked = (
+    minTier: 'trial' | 'standard' | 'pro',
+    testNumber?: number
+  ) => {
     if (isPaidPro) return false;
     if (isPaidStandard) return minTier === 'pro';
+    if (isPaidStarter) {
+      if (category === 'Deneme') return (testNumber ?? 999) > 20;
+      return (testNumber ?? 999) > 10;
+    }
     return minTier !== 'trial';
   };
 
@@ -132,24 +175,44 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
           selectedTestNumber
         );
 
-  const questions: PracticeQuestion[] =
-    cloudQuestions && cloudQuestions.length > 0 ? cloudQuestions : localQuestions;
+  const questions: PracticeQuestion[] = reviewingWrongBank
+    ? wrongBank
+    : cloudQuestions && cloudQuestions.length > 0
+      ? cloudQuestions
+      : localQuestions;
+
+  const isTestActive = reviewingWrongBank || selectedTestNumber !== null;
+  const examTotalSeconds =
+    category === 'Deneme' && !reviewingWrongBank
+      ? (isKpss ? 130 : 165) * 60
+      : Math.max(10, questions.length * 75);
+  const remainingSeconds = Math.max(0, examTotalSeconds - secondsElapsed);
 
   useEffect(() => {
-    if (!timerRunning || submitted || selectedTestNumber === null) return;
+    if (!timerRunning || submitted || !isTestActive) return;
     const id = window.setInterval(() => {
-      setSecondsElapsed((s) => s + 1);
+      setSecondsElapsed((s) => {
+        const next = s + 1;
+        if (timedMode && next >= examTotalSeconds) {
+          setSubmitted(true);
+          setTimerRunning(false);
+        }
+        return next;
+      });
     }, 1000);
     return () => window.clearInterval(id);
-  }, [timerRunning, submitted, selectedTestNumber]);
+  }, [timerRunning, submitted, isTestActive, timedMode, examTotalSeconds]);
 
   const handleSelectCategory = (nextCat: PracticeCategory) => {
     setCategory(nextCat);
+    setShowWrongBank(false);
+    setReviewingWrongBank(false);
     setSelectedTopic(null);
     setSelectedTestNumber(null);
     setCurrentQuestionIndex(0);
     setCurrentPage(1);
     setAnswers({});
+    setFlaggedIds({});
     setSubmitted(false);
     setSecondsElapsed(0);
     setTimerRunning(false);
@@ -158,10 +221,12 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
 
   const handleSelectTopic = (topic: PracticeTopicMeta) => {
     setSelectedTopic(topic);
+    setReviewingWrongBank(false);
     setSelectedTestNumber(null);
     setCurrentQuestionIndex(0);
     setCurrentPage(1);
     setAnswers({});
+    setFlaggedIds({});
     setSubmitted(false);
     setSecondsElapsed(0);
     setTimerRunning(false);
@@ -169,21 +234,62 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
   };
 
   const handleStartTest = (testNum: number) => {
+    setShowWrongBank(false);
+    setReviewingWrongBank(false);
     setSelectedTestNumber(testNum);
     setCurrentQuestionIndex(0);
     setAnswers({});
+    setFlaggedIds({});
     setSubmitted(false);
     setSecondsElapsed(0);
     setTimerRunning(true);
     setSyncedToDaily(false);
   };
 
+  const handleStartWrongReview = () => {
+    if (wrongBank.length === 0) return;
+    setShowWrongBank(false);
+    setReviewingWrongBank(true);
+    setSelectedTestNumber(null);
+    setCurrentQuestionIndex(0);
+    setAnswers({});
+    setFlaggedIds({});
+    setSubmitted(false);
+    setSecondsElapsed(0);
+    setTimerRunning(true);
+    setSyncedToDaily(false);
+  };
+
+  const handleFinishTest = () => {
+    setSubmitted(true);
+    setTimerRunning(false);
+    if (!reviewingWrongBank) {
+      const newWrongs = questions.filter(
+        (item) => answers[item.id] === undefined || answers[item.id] !== item.correctIndex
+      );
+      if (newWrongs.length > 0) {
+        setWrongBank((prev) => {
+          const existingIds = new Set(prev.map((x) => x.id));
+          const merged = [...prev];
+          for (const w of newWrongs) {
+            if (!existingIds.has(w.id)) merged.push(w);
+          }
+          return merged;
+        });
+      }
+    }
+    if (!syncedToDaily) {
+      handleSync();
+    }
+  };
+
   const handleReset = () => {
     setCurrentQuestionIndex(0);
     setAnswers({});
+    setFlaggedIds({});
     setSubmitted(false);
     setSecondsElapsed(0);
-    setTimerRunning(selectedTestNumber !== null);
+    setTimerRunning(isTestActive);
     setSyncedToDaily(false);
   };
 
@@ -223,27 +329,58 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
   return (
     <div className="space-y-6">
       {/* Header & Controls */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
         <div>
           <div className="flex items-center gap-2">
-            <Sparkles className="h-5 w-5 text-amber-500" />
+            <PenTool className="h-5 w-5 text-blue-600" />
             <h2 className="font-display text-lg font-bold text-slate-900">
               {isKpss
-                ? 'KPSS Ortaöğretim Test & Soru Çözüm Odası'
-                : 'MSÜ Test & Soru Çözüm Odası'}
+                ? 'KPSS Ortaöğretim Soru Çözüm Odası'
+                : 'MSÜ Soru Çözüm Odası'}
             </h2>
           </div>
           <p className="mt-1 text-xs text-slate-500">
             {isTrialOnly
               ? 'Deneme üyeliğinde yalnızca 120 soruluk Tam Deneme 1 açıktır. Tüm denemeler (1–150), konu testleri (Test 1–40) ve yüksek günlük limit için paket yükselt.'
-              : 'Ders → Konu → Test seçimi yap veya 120 soruluk gerçek deneme çöz; 4 yanlış 1 doğru kuralıyla netini anında günlük hanene aktar.'}
+              : isPaidStarter
+                ? 'Başlangıç paketinde Deneme 1–20, Konu Testleri (Test 1–10) ve günlük 120 soru limiti açıktır.'
+                : 'Ders → Konu → Test seçimi yap veya 120 soruluk gerçek deneme çöz; 4 yanlış 1 doğru kuralıyla netini anında günlük hanene aktar.'}
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => {
+              if (isTrialOnly || isPaidStarter) {
+                onNavigate('pricing');
+                return;
+              }
+              setTimedMode((v) => !v);
+            }}
+            title={
+              isTrialOnly || isPaidStarter
+                ? 'Süreli sınav modu Standart ve Pro paketlerde açıktır'
+                : undefined
+            }
+            className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition ${
+              isTrialOnly || isPaidStarter
+                ? 'border-slate-200 bg-slate-50 text-slate-500 hover:bg-slate-100'
+                : timedMode
+                  ? 'border-blue-600 bg-blue-50 text-blue-700'
+                  : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+            }`}
+          >
+            {isTrialOnly || isPaidStarter ? (
+              <Lock className="h-3.5 w-3.5" />
+            ) : (
+              <Clock className="h-3.5 w-3.5" />
+            )}
+            {timedMode ? 'Süreli Sınav Modu: Açık' : 'Süreli Sınav Modu'}
+          </button>
           <div className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 font-mono text-sm font-bold text-slate-900">
-            <Clock className="h-4 w-4 text-blue-600" />
-            {formatTimer(secondsElapsed)}
+            <Clock className={`h-4 w-4 ${timedMode ? 'text-rose-600' : 'text-blue-600'}`} />
+            {timedMode && isTestActive ? `Kalan ${formatTimer(remainingSeconds)}` : formatTimer(secondsElapsed)}
           </div>
           <button
             type="button"
@@ -257,7 +394,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
       </div>
 
       {/* Daily Solving Limit Bar */}
-      <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs">
+      <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
           <div className="flex items-center gap-2 font-semibold text-slate-800">
             <span>Bugünkü Soru Çözme Hakkın:</span>
@@ -269,18 +406,20 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
             </span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-bold text-amber-900">
+            <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-bold text-slate-600">
               {isPaidPro
                 ? 'Pro Limit: 500 soru/gün'
                 : isPaidStandard
                   ? 'Standart Limit: 240 soru/gün'
-                  : 'Deneme Üyeliği: 120 soru/gün'}
+                  : isPaidStarter
+                    ? 'Başlangıç Limiti: 120 soru/gün'
+                    : 'Deneme Üyeliği: 60 soru/gün'}
             </span>
             {!isPaidPro && (
               <button
                 type="button"
                 onClick={() => onNavigate('pricing')}
-                className="inline-flex items-center gap-1 rounded-lg bg-slate-900 px-2.5 py-1 text-[11px] font-bold text-amber-300 hover:bg-slate-800"
+                className="inline-flex items-center gap-1 rounded-lg bg-blue-600 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-blue-700"
               >
                 <Crown className="h-3 w-3" />
                 Limiti Artır
@@ -300,42 +439,186 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
         </div>
       </div>
 
-      {/* Ders / Deneme Filtresi */}
-      <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs">
-        <div className="mb-1.5 text-[11px] font-bold uppercase tracking-wide text-slate-400">
-          Ders veya Deneme Seç
+      {/* Mod Seçimi: Deneme / Konu Testi / Yanlış Defteri */}
+      <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs space-y-3">
+        <div>
+          <div className="mb-1.5 text-[11px] font-bold uppercase tracking-wide text-slate-400">
+            Çözüm Türü Seç
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setSolveMode('deneme');
+                handleSelectCategory('Deneme');
+              }}
+              className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold transition ${
+                !showWrongBank && !reviewingWrongBank && solveMode === 'deneme'
+                  ? 'bg-[#1C1B1A] text-white'
+                  : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+              }`}
+            >
+              Deneme (120 Soru)
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                if (isTrialOnly) {
+                  onNavigate('pricing');
+                  return;
+                }
+                setSolveMode('konu');
+                handleSelectCategory('Türkçe');
+              }}
+              title={isTrialOnly ? 'Konu testleri ücretli paketlerde açıktır' : undefined}
+              className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold transition ${
+                isTrialOnly
+                  ? 'border border-slate-200 bg-slate-50 text-slate-500 hover:bg-slate-100'
+                  : !showWrongBank && !reviewingWrongBank && solveMode === 'konu'
+                    ? 'bg-[#1C1B1A] text-white'
+                    : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+              }`}
+            >
+              {isTrialOnly && <Lock className="h-3 w-3" />}
+              Konu Testi
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                if (isTrialOnly || isPaidStarter) {
+                  onNavigate('pricing');
+                  return;
+                }
+                setShowWrongBank((v) => !v);
+                setReviewingWrongBank(false);
+                setSelectedTestNumber(null);
+                setTimerRunning(false);
+              }}
+              title={
+                isTrialOnly || isPaidStarter
+                  ? 'Yanlış & Boş Defteri Pro pakette açıktır'
+                  : undefined
+              }
+              className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition ${
+                isTrialOnly || isPaidStarter
+                  ? 'border border-slate-200 bg-slate-50 text-slate-500 hover:bg-slate-100'
+                  : showWrongBank || reviewingWrongBank
+                    ? 'bg-rose-600 text-white'
+                    : 'border border-rose-200 bg-rose-50/70 text-rose-700 hover:bg-rose-100'
+              }`}
+            >
+              {isTrialOnly || isPaidStarter ? (
+                <Lock className="h-3.5 w-3.5" />
+              ) : (
+                <Bookmark className="h-3.5 w-3.5" />
+              )}
+              Yanlış &amp; Boş Defteri ({wrongBank.length})
+            </button>
+          </div>
         </div>
-        <div className="flex flex-wrap gap-1.5">
-          {availableCategories.map((cat) => {
-            const locked = isTrialOnly && cat !== 'Deneme';
-            const label =
-              cat === 'Deneme'
-                ? 'Deneme (120 Soru)'
-                : isKpss && cat === 'Sosyal'
-                  ? 'Genel Kültür (Tarih/Coğ/Vat)'
-                  : cat;
-            return (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => handleSelectCategory(cat)}
-                className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold transition ${
-                  category === cat
-                    ? 'bg-slate-900 text-white'
-                    : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
-                }`}
-              >
-                {locked && <Lock className="h-3 w-3 text-amber-500" />}
-                {label}
-              </button>
-            );
-          })}
-        </div>
+
+        {/* Konu Testi modunda Ders Seçimi */}
+        {!showWrongBank && !reviewingWrongBank && solveMode === 'konu' && (
+          <div className="border-t border-slate-100 pt-3">
+            <div className="mb-1.5 text-[11px] font-bold uppercase tracking-wide text-slate-400">
+              Ders Seç
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {subjectCategories.map((cat) => {
+                const label =
+                  isKpss && cat === 'Sosyal'
+                    ? 'Genel Kültür (Tarih/Coğ/Vat)'
+                    : cat;
+                return (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => handleSelectCategory(cat)}
+                    className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold transition ${
+                      category === cat
+                        ? 'bg-blue-600 text-white'
+                        : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
       </div>
 
-      {/* 2. Dikey Konu Listesi (Ders seçildiğinde önce konular listelenir) */}
-      {showTopicsStep ? (
-        <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs">
+      {/* Yanlış & Boş Defteri Görünümü */}
+      {showWrongBank ? (
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 className="font-display text-base font-bold text-slate-900">
+                Yanlış &amp; Boş Soru Defteri ({wrongBank.length} Soru)
+              </h3>
+              <p className="text-xs text-slate-500">
+                Çözdüğün testlerde yanlış yaptığın veya boş bıraktığın sorular otomatik buraya kaydedilir.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {wrongBank.length > 0 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setWrongBank([])}
+                    className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+                  >
+                    Defteri Temizle
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleStartWrongReview}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-4 py-2 text-xs font-bold text-white hover:bg-rose-700"
+                  >
+                    <Play className="h-3.5 w-3.5" />
+                    Yanlışları Tekrar Çöz ({wrongBank.length})
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
+
+          {wrongBank.length === 0 ? (
+            <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50 p-8 text-center text-xs text-slate-500">
+              Henüz yanlış veya boş bıraktığın bir soru yok. Bir test bitirdiğinde hatalı soruların burada toplanır.
+            </div>
+          ) : (
+            <div className="divide-y divide-slate-100">
+              {wrongBank.map((item, idx) => (
+                <div key={item.id} className="flex items-start justify-between gap-4 py-3.5">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2 text-[11px]">
+                      <span className="font-mono font-bold text-rose-700">#{idx + 1}</span>
+                      <span className="rounded bg-slate-100 px-2 py-0.5 font-semibold text-slate-700">
+                        {item.subject}
+                      </span>
+                      <span className="text-slate-500">{item.topic}</span>
+                    </div>
+                    <p className="mt-1 line-clamp-2 text-xs text-slate-800">{item.stem}</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setWrongBank((prev) => prev.filter((x) => x.id !== item.id))
+                    }
+                    className="rounded-lg border border-slate-200 p-1.5 text-slate-400 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600"
+                    title="Defterden çıkar"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      ) : showTopicsStep ? (
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 className="font-display text-sm font-bold text-slate-900">
@@ -350,7 +633,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
               <button
                 type="button"
                 onClick={() => onNavigate('pricing')}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-amber-400 px-3 py-1.5 text-xs font-bold text-slate-950 hover:bg-amber-300"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-blue-700"
               >
                 <Crown className="h-3.5 w-3.5" />
                 Konu Testlerini Aç
@@ -365,7 +648,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                 className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-3.5 transition hover:border-slate-300 hover:shadow-2xs"
               >
                 <div className="flex items-center gap-3">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-900 font-mono text-xs font-bold text-amber-300">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-600 font-mono text-xs font-bold text-white">
                     {idx + 1}
                   </div>
                   <div>
@@ -385,7 +668,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                 <button
                   type="button"
                   onClick={() => handleSelectTopic(topic)}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white hover:bg-slate-800"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white hover:bg-blue-700"
                 >
                   Testleri Gör →
                 </button>
@@ -393,8 +676,8 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
             ))}
           </div>
         </div>
-      ) : selectedTestNumber === null ? (
-        <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs">
+      ) : (
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2.5">
               {selectedTopic && (
@@ -421,7 +704,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
               <button
                 type="button"
                 onClick={() => onNavigate('pricing')}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-amber-400 px-3 py-1.5 text-xs font-bold text-slate-950 hover:bg-amber-300"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-blue-700"
               >
                 <Crown className="h-3.5 w-3.5" />
                 Tüm Testleri Aç
@@ -436,7 +719,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                 currentPage * TESTS_PER_PAGE
               )
               .map((item) => {
-              const locked = isTestLocked(item.minTier);
+              const locked = isTestLocked(item.minTier, item.testNumber);
               const tierLabel =
                 item.minTier === 'trial'
                   ? 'Ücretsiz Deneme'
@@ -458,7 +741,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                       className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg font-mono text-xs font-bold ${
                         locked
                           ? 'bg-slate-200 text-slate-500'
-                          : 'bg-slate-900 text-amber-300'
+                          : 'bg-blue-600 text-white'
                       }`}
                     >
                       {locked ? <Lock className="h-4 w-4" /> : `#${item.testNumber}`}
@@ -477,7 +760,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                               ? 'bg-emerald-50 text-emerald-700'
                               : item.minTier === 'standard'
                                 ? 'bg-blue-50 text-blue-700'
-                                : 'bg-amber-100 text-amber-900'
+                                : 'bg-slate-100 text-slate-600'
                           }`}
                         >
                           {tierLabel}
@@ -493,7 +776,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                     <button
                       type="button"
                       onClick={() => onNavigate('pricing')}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2 text-xs font-bold text-amber-900 hover:bg-amber-100"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-100 px-3.5 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100"
                     >
                       <Crown className="h-3.5 w-3.5" />
                       Paketi Yükselt
@@ -503,9 +786,9 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                       type="button"
                       disabled={isLimitReached}
                       onClick={() => handleStartTest(item.testNumber)}
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
                     >
-                      <Play className="h-3.5 w-3.5 text-amber-400" />
+                      <Play className="h-3.5 w-3.5 text-white" />
                       Testi Başlat
                     </button>
                   )}
@@ -538,7 +821,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                         onClick={() => setCurrentPage(page)}
                         className={`h-7 min-w-7 rounded-lg px-2 text-xs font-bold transition ${
                           currentPage === page
-                            ? 'bg-slate-900 text-amber-300'
+                            ? 'bg-blue-600 text-white'
                             : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
                         }`}
                       >
@@ -561,85 +844,11 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
             );
           })()}
         </div>
-      ) : (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-xs">
-          <button
-            type="button"
-            onClick={() => {
-              setSelectedTestNumber(null);
-              setTimerRunning(false);
-            }}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100"
-          >
-            ← Test Listesine Dön
-          </button>
-          <span className="text-xs font-bold text-slate-900">
-            Aktif Test:{' '}
-            {testList.find((t) => t.testNumber === selectedTestNumber)?.title} (
-            {questions.length} Soru)
-          </span>
-        </div>
       )}
 
-      {/* Daily Limit Reached Banner */}
-      {isLimitReached && !submitted && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-xs text-rose-900">
-          <div>
-            <strong>Günlük Soru Limitine Ulaştın ({dailyLimit}/{dailyLimit}).</strong>{' '}
-            {isPaidPro
-              ? 'Bugünkü maksimum 150 soru sınırına ulaşıldı; yarın sıfırlanır.'
-              : 'Daha fazla soru çözmek için bir üst pakete geçerek günlük limitini artırabilirsin.'}
-          </div>
-          {!isPaidPro && (
-            <button
-              type="button"
-              onClick={() => onNavigate('pricing')}
-              className="rounded-xl bg-slate-900 px-4 py-2 font-bold text-amber-300 hover:bg-slate-800"
-            >
-              Paketi Yükselt
-            </button>
-          )}
-        </div>
-      )}
-
-      {/* Result Banner when Submitted */}
-      {submitted && (
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-5">
-          <div className="flex flex-wrap items-center gap-6">
-            <div>
-              <div className="text-xs font-semibold text-emerald-800">
-                Mini Test Netin
-              </div>
-              <div className="font-mono text-3xl font-bold text-emerald-950">
-                {net.toFixed(2)}
-              </div>
-            </div>
-            <div className="flex gap-4 text-xs font-semibold">
-              <span className="text-emerald-700">✓ {correctCount} Doğru</span>
-              <span className="text-rose-700">✕ {wrongCount} Yanlış</span>
-              <span className="text-slate-500">○ {blankCount} Boş</span>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            disabled={syncedToDaily || correctCount + wrongCount === 0}
-            onClick={handleSync}
-            className={`rounded-xl px-4 py-2 text-xs font-bold transition ${
-              syncedToDaily
-                ? 'bg-emerald-700 text-white'
-                : 'bg-slate-900 text-white hover:bg-slate-800 disabled:opacity-40'
-            }`}
-          >
-            {syncedToDaily
-              ? 'Günlük Soru Sayacına İşlendi ✓'
-              : 'Çözülenleri Günlük Takibe Aktar'}
-          </button>
-        </div>
-      )}
-
-      {/* Single Question Card (1 soru / kart + Sıradaki Soru) */}
-      {selectedTestNumber !== null &&
+      {/* Active Test Modal Overlay (Blurred Background) */}
+      {!showWrongBank &&
+        isTestActive &&
         questions.length > 0 &&
         (() => {
           const safeIdx = Math.min(currentQuestionIndex, questions.length - 1);
@@ -649,48 +858,159 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
             (item) => answers[item.id] !== undefined
           ).length;
           const isLastQuestion = safeIdx >= questions.length - 1;
+          const isFlagged = Boolean(flaggedIds[q.id]);
+
+          const closeTestModal = () => {
+            setSelectedTestNumber(null);
+            setReviewingWrongBank(false);
+            setTimerRunning(false);
+          };
 
           return (
-            <div className="space-y-4">
-              {/* Progress Bar */}
-              <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs">
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <span className="font-bold text-slate-900">
-                    Soru {safeIdx + 1} / {questions.length}
-                  </span>
-                  <span className="font-medium text-slate-500">
-                    İşaretlenen: <strong>{answeredCount}</strong> / {questions.length}
-                  </span>
+            <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-3 backdrop-blur-md sm:p-6">
+              <div className="animate-page-enter flex max-h-[92vh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-stone-200 bg-[#FAF9F7] shadow-2xl">
+                {/* Modal Top Bar */}
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 bg-white px-5 py-3.5">
+                  <div className="flex items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={closeTestModal}
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100"
+                    >
+                      ← {reviewingWrongBank ? 'Yanlış Defterine Dön' : 'Test Listesine Dön'}
+                    </button>
+                    <span className="text-sm font-bold text-slate-900">
+                      {reviewingWrongBank
+                        ? `Yanlış & Boş Tekrar Testi (${questions.length} Soru)`
+                        : `${testList.find((t) => t.testNumber === selectedTestNumber)?.title ?? 'Test'} (${questions.length} Soru)`}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 font-mono text-xs font-bold text-slate-900">
+                      <Clock className={`h-3.5 w-3.5 ${timedMode ? 'text-rose-600' : 'text-blue-600'}`} />
+                      {timedMode ? `Kalan ${formatTimer(remainingSeconds)}` : formatTimer(secondsElapsed)}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleReset}
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                    >
+                      <RotateCcw className="h-3.5 w-3.5" />
+                      Sıfırla
+                    </button>
+                  </div>
                 </div>
-                <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-100">
-                  <div
-                    className="h-full rounded-full bg-slate-900 transition-all"
-                    style={{
-                      width: `${Math.round(((safeIdx + 1) / questions.length) * 100)}%`,
-                    }}
-                  />
+
+                {/* Modal Scrollable Body */}
+                <div className="flex-1 space-y-4 overflow-y-auto p-4 sm:p-6">
+                  {isLimitReached && !submitted && (
+                    <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-xs text-rose-900">
+                      <div>
+                        <strong>Günlük Soru Limitine Ulaştın ({dailyLimit}/{dailyLimit}).</strong>{' '}
+                        {isPaidPro
+                          ? 'Bugünkü maksimum 500 soru sınırına ulaşıldı; yarın sıfırlanır.'
+                          : 'Daha fazla soru çözmek için bir üst pakete geçerek günlük limitini artırabilirsin.'}
+                      </div>
+                      {!isPaidPro && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            closeTestModal();
+                            onNavigate('pricing');
+                          }}
+                          className="rounded-xl bg-blue-600 px-4 py-2 font-bold text-white hover:bg-blue-700"
+                        >
+                          Paketi Yükselt
+                        </button>
+                      )}
+                    </div>
+                  )}
+
+                  {submitted && (
+                    <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-5">
+                      <div className="flex flex-wrap items-center gap-6">
+                        <div>
+                          <div className="text-xs font-semibold text-emerald-800">
+                            {category === 'Deneme' ? 'Deneme Netin' : 'Test Netin'}
+                          </div>
+                          <div className="font-mono text-3xl font-bold text-emerald-950">
+                            {net.toFixed(2)}
+                          </div>
+                        </div>
+                        <div className="flex gap-4 text-xs font-semibold">
+                          <span className="text-emerald-700">✓ {correctCount} Doğru</span>
+                          <span className="text-rose-700">✕ {wrongCount} Yanlış</span>
+                          <span className="text-slate-500">○ {blankCount} Boş</span>
+                        </div>
+                      </div>
+
+                      <button
+                        type="button"
+                        disabled={syncedToDaily || correctCount + wrongCount === 0}
+                        onClick={handleSync}
+                        className={`rounded-xl px-4 py-2 text-xs font-bold transition ${
+                          syncedToDaily
+                            ? 'bg-emerald-700 text-white'
+                            : 'bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-40'
+                        }`}
+                      >
+                        {syncedToDaily
+                          ? 'Günlük Soru Sayacına İşlendi ✓'
+                          : 'Çözülenleri Günlük Takibe Aktar'}
+                      </button>
+                    </div>
+                  )}
+
+                  <div className="grid gap-5 lg:grid-cols-12">
+              <div className="space-y-4 lg:col-span-8">
+                {/* Progress Bar */}
+                <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span className="font-bold text-slate-900">
+                      Soru {safeIdx + 1} / {questions.length}
+                    </span>
+                    <div className="flex items-center gap-3">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setFlaggedIds((prev) => ({
+                            ...prev,
+                            [q.id]: !prev[q.id],
+                          }))
+                        }
+                        className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-bold transition ${
+                          isFlagged
+                            ? 'border-amber-400 bg-amber-50 text-amber-800'
+                            : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                        }`}
+                      >
+                        <Bookmark className="h-3 w-3" />
+                        {isFlagged ? 'İşaretlendi' : 'Emin Değilim'}
+                      </button>
+                      <span className="font-medium text-slate-500">
+                        İşaretlenen: <strong>{answeredCount}</strong> / {questions.length}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                    <div
+                      className="h-full rounded-full bg-blue-600 transition-all"
+                      style={{
+                        width: `${Math.round(((safeIdx + 1) / questions.length) * 100)}%`,
+                      }}
+                    />
+                  </div>
                 </div>
-              </div>
 
               {/* Single Question Card */}
               <div
                 key={q.id}
-                className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs"
+                className="animate-question-slide rounded-2xl border border-slate-200 bg-white p-6 shadow-xs"
               >
-                <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <span className="flex h-7 min-w-7 items-center justify-center rounded-lg bg-slate-900 px-2 font-mono text-xs font-bold text-amber-300">
-                      {safeIdx + 1}
-                    </span>
-                    <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-700">
-                      {q.subject}
-                    </span>
-                    <span className="text-xs font-medium text-slate-500">
-                      {q.topic}
-                    </span>
-                  </div>
-                  <span className="rounded-full bg-amber-50 px-2.5 py-0.5 text-[10px] font-semibold text-amber-800">
-                    {q.difficulty}
+                <div className="mb-4 flex items-center justify-between">
+                  <span className="font-display text-sm font-extrabold text-slate-900">
+                    {safeIdx + 1}. Soru
                   </span>
                 </div>
 
@@ -716,7 +1036,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                       'border-slate-200 bg-slate-50/50 text-slate-800 hover:bg-slate-100';
                     if (!submitted && isPicked) {
                       style =
-                        'border-slate-900 bg-slate-900 text-white font-semibold';
+                        'border-slate-900 bg-blue-600 text-white font-semibold';
                     } else if (submitted && isCorrect) {
                       style =
                         'border-emerald-500 bg-emerald-50 text-emerald-950 font-semibold';
@@ -782,7 +1102,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                             Math.min(questions.length - 1, i + 1)
                           )
                         }
-                        className="rounded-xl bg-amber-400 px-5 py-2.5 text-xs font-bold text-slate-950 shadow-xs hover:bg-amber-300"
+                        className="rounded-xl bg-blue-600 px-5 py-2.5 text-xs font-bold text-white shadow-xs hover:bg-blue-700"
                       >
                         Sıradaki Soru →
                       </button>
@@ -792,24 +1112,168 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                       <button
                         type="button"
                         disabled={isLimitReached}
-                        onClick={() => {
-                          setSubmitted(true);
-                          setTimerRunning(false);
-                          if (!syncedToDaily) {
-                            handleSync();
-                          }
-                        }}
+                        onClick={handleFinishTest}
                         className={`inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-xs font-bold shadow-xs disabled:cursor-not-allowed disabled:opacity-50 ${
                           isLastQuestion
-                            ? 'bg-slate-900 text-white hover:bg-slate-800'
+                            ? 'bg-blue-600 text-white hover:bg-blue-700'
                             : 'border border-slate-200 bg-slate-100 text-slate-800 hover:bg-slate-200'
                         }`}
                       >
-                        <Play className="h-3.5 w-3.5 text-amber-500" />
+                        <Play className="h-3.5 w-3.5" />
                         Testi Bitir ve Netimi Hesapla
                       </button>
                     )}
                   </div>
+                </div>
+              </div>
+              </div>
+
+              {/* Right Column: Canlı Optik Form */}
+              <aside className="lg:col-span-4">
+                <div className="sticky top-20 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+                  <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <div>
+                      <div className="text-xs font-bold text-slate-900">
+                        Canlı Optik Form
+                      </div>
+                      <div className="text-[11px] text-slate-500">
+                        {answeredCount} işaretli • {questions.length - answeredCount} boş
+                      </div>
+                    </div>
+                    {timedMode && !submitted && (
+                      <span className="rounded-lg bg-rose-50 px-2 py-1 font-mono text-xs font-bold text-rose-700">
+                        {formatTimer(remainingSeconds)}
+                      </span>
+                    )}
+                  </div>
+
+                  {category === 'Deneme' && !reviewingWrongBank ? (
+                    <div className="mt-3 max-h-96 space-y-4 overflow-y-auto pr-1">
+                      {(['Türkçe', 'Matematik', 'Sosyal', 'Fen'] as const).map((subj) => {
+                        const subjEntries = questions
+                          .map((item, idx) => ({ item, idx }))
+                          .filter(({ item }) => item.subject === subj);
+                        if (subjEntries.length === 0) return null;
+                        const sectionTitle =
+                          isKpss && subj === 'Sosyal' ? 'Genel Kültür' : subj;
+                        return (
+                          <div key={subj}>
+                            <div className="mb-1.5 flex items-center justify-between border-b border-slate-100 pb-1 text-[11px] font-bold text-slate-700">
+                              <span>{sectionTitle}</span>
+                              <span className="font-mono text-[10px] text-slate-400">
+                                {subjEntries.length} soru
+                              </span>
+                            </div>
+                            <div className="grid grid-cols-5 gap-1.5">
+                              {subjEntries.map(({ item, idx }) => {
+                                const ans = answers[item.id];
+                                const flagged = flaggedIds[item.id];
+                                const isCurrent = idx === safeIdx;
+                                let pillClass =
+                                  'border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100';
+                                if (submitted) {
+                                  if (ans === item.correctIndex) {
+                                    pillClass = 'border-emerald-500 bg-emerald-50 text-emerald-800';
+                                  } else if (ans !== undefined) {
+                                    pillClass = 'border-rose-400 bg-rose-50 text-rose-800';
+                                  }
+                                } else if (ans !== undefined) {
+                                  pillClass = 'border-blue-600 bg-blue-600 text-white';
+                                } else if (flagged) {
+                                  pillClass = 'border-amber-400 bg-amber-50 text-amber-800';
+                                }
+
+                                return (
+                                  <button
+                                    key={item.id}
+                                    type="button"
+                                    onClick={() => setCurrentQuestionIndex(idx)}
+                                    className={`flex items-center justify-between rounded-lg border px-2 py-1.5 font-mono text-[11px] font-bold transition ${pillClass} ${
+                                      isCurrent ? 'ring-2 ring-slate-900 ring-offset-1' : ''
+                                    }`}
+                                  >
+                                    <span>{idx + 1}</span>
+                                    <span>{ans !== undefined ? OPTION_LETTERS[ans] : '–'}</span>
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <div className="mt-3 grid max-h-80 grid-cols-5 gap-1.5 overflow-y-auto pr-1">
+                      {questions.map((item, idx) => {
+                        const ans = answers[item.id];
+                        const flagged = flaggedIds[item.id];
+                        const isCurrent = idx === safeIdx;
+                        let pillClass =
+                          'border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100';
+                        if (submitted) {
+                          if (ans === item.correctIndex) {
+                            pillClass = 'border-emerald-500 bg-emerald-50 text-emerald-800';
+                          } else if (ans !== undefined) {
+                            pillClass = 'border-rose-400 bg-rose-50 text-rose-800';
+                          }
+                        } else if (ans !== undefined) {
+                          pillClass = 'border-blue-600 bg-blue-600 text-white';
+                        } else if (flagged) {
+                          pillClass = 'border-amber-400 bg-amber-50 text-amber-800';
+                        }
+
+                        return (
+                          <button
+                            key={item.id}
+                            type="button"
+                            onClick={() => setCurrentQuestionIndex(idx)}
+                            className={`flex items-center justify-between rounded-lg border px-2 py-1.5 font-mono text-[11px] font-bold transition ${pillClass} ${
+                              isCurrent ? 'ring-2 ring-slate-900 ring-offset-1' : ''
+                            }`}
+                          >
+                            <span>{idx + 1}</span>
+                            <span>{ans !== undefined ? OPTION_LETTERS[ans] : '–'}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  <div className="mt-4 space-y-2 border-t border-slate-100 pt-3">
+                    {!submitted && (
+                      <button
+                        type="button"
+                        disabled={isLimitReached}
+                        onClick={handleFinishTest}
+                        className="w-full rounded-xl bg-blue-600 py-2.5 text-xs font-bold text-white hover:bg-blue-700 disabled:opacity-50"
+                      >
+                        Optiği Gönder ve Bitir
+                      </button>
+                    )}
+                    {reviewingWrongBank && submitted && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const masteredIds = new Set(
+                            questions
+                              .filter((item) => answers[item.id] === item.correctIndex)
+                              .map((item) => item.id)
+                          );
+                          setWrongBank((prev) =>
+                            prev.filter((item) => !masteredIds.has(item.id))
+                          );
+                          setReviewingWrongBank(false);
+                          setShowWrongBank(true);
+                        }}
+                        className="w-full rounded-xl bg-emerald-600 py-2.5 text-xs font-bold text-white hover:bg-emerald-700"
+                      >
+                        Doğru Bildiklerimi Defterden Sil
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </aside>
+            </div>
                 </div>
               </div>
             </div>

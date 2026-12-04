@@ -52,6 +52,10 @@ export const ExamsView: React.FC<ExamsViewProps> = ({
   const [form, setForm] = useState(DEFAULT_FORM);
   const [formError, setFormError] = useState('');
 
+  const isTrialOnly =
+    !user.isDemo && (!user.subscription || user.subscription.pricePaid === 0);
+  const trialExamLimitReached = isTrialOnly && user.exams.length >= 2;
+
   // What-If simulator sliders initialized from latest exam
   const sortedExams = getSortedExams(user.exams);
   const latestExam = sortedExams[sortedExams.length - 1];
@@ -81,6 +85,12 @@ export const ExamsView: React.FC<ExamsViewProps> = ({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (trialExamLimitReached) {
+      setFormError(
+        'Ücretsiz deneme sürümünde en fazla 2 deneme kaydı eklenebilir. Sınırsız kayıt için pakete geçin.'
+      );
+      return;
+    }
     if (!form.title.trim()) {
       setFormError('Lütfen deneme adını girin.');
       return;
@@ -123,7 +133,7 @@ export const ExamsView: React.FC<ExamsViewProps> = ({
   return (
     <div className="space-y-6">
       {/* Top Action Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
         <div>
           <h2 className="font-display text-lg font-bold text-slate-900">
             {user.examTrack === 'kpss-ortaogretim'
@@ -138,15 +148,22 @@ export const ExamsView: React.FC<ExamsViewProps> = ({
         </div>
         <button
           type="button"
+          disabled={trialExamLimitReached}
           onClick={() => setShowAddForm((prev) => !prev)}
-          className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-slate-800"
+          className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold text-white transition ${
+            trialExamLimitReached
+              ? 'cursor-not-allowed bg-slate-400'
+              : 'bg-blue-600 hover:bg-blue-700'
+          }`}
         >
-          <PlusCircle className="h-4 w-4 text-amber-400" />
-          {showAddForm
-            ? 'Formu Kapat'
-            : user.examTrack === 'kpss-ortaogretim'
-              ? 'Yeni KPSS Denemesi Ekle'
-              : 'Yeni MSÜ Denemesi Ekle'}
+          <PlusCircle className="h-4 w-4 text-white" />
+          {trialExamLimitReached
+            ? 'Deneme Kaydı Limiti (2/2)'
+            : showAddForm
+              ? 'Formu Kapat'
+              : user.examTrack === 'kpss-ortaogretim'
+                ? 'Yeni KPSS Denemesi Ekle'
+                : 'Yeni MSÜ Denemesi Ekle'}
         </button>
       </div>
 
@@ -160,7 +177,7 @@ export const ExamsView: React.FC<ExamsViewProps> = ({
             <h3 className="font-display text-base font-bold text-slate-900">
               Yeni Deneme Sonucu Gir
             </h3>
-            <span className="rounded-lg bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-800">
+            <span className="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-semibold text-blue-600">
               4 Yanlış 1 Doğruyu Götürür
             </span>
           </div>
@@ -336,11 +353,11 @@ export const ExamsView: React.FC<ExamsViewProps> = ({
           </div>
 
           {/* Live Preview Strip */}
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-xl bg-slate-900 px-4 py-3 text-white">
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-xl bg-blue-600 px-4 py-3 text-white">
             <div className="flex flex-wrap items-center gap-4 text-xs">
               <span>
                 Toplam Net:{' '}
-                <strong className="font-mono text-sm text-amber-300">
+                <strong className="font-mono text-sm text-white">
                   {previewNets.toplam.toFixed(2)}
                 </strong>
               </span>
@@ -351,7 +368,7 @@ export const ExamsView: React.FC<ExamsViewProps> = ({
             </div>
             <button
               type="submit"
-              className="rounded-xl bg-amber-400 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-amber-300"
+              className="rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-blue-700"
             >
               Denemeyi Kaydet
             </button>
@@ -361,7 +378,7 @@ export const ExamsView: React.FC<ExamsViewProps> = ({
 
       {/* Chart + Simulator Grid */}
       <div className="grid gap-6 lg:grid-cols-5">
-        <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs lg:col-span-3">
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs lg:col-span-3">
           <h3 className="font-display mb-3 text-base font-bold text-slate-900">
             Ders & Toplam Net Trendi
           </h3>
@@ -369,10 +386,10 @@ export const ExamsView: React.FC<ExamsViewProps> = ({
         </div>
 
         {/* What-If Puan Simülatörü */}
-        <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs lg:col-span-2">
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs lg:col-span-2">
           <div className="mb-3 flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Calculator className="h-5 w-5 text-amber-600" />
+              <Calculator className="h-5 w-5 text-blue-600" />
               <h3 className="font-display text-base font-bold text-slate-900">
                 {user.examTrack === 'kpss-ortaogretim'
                   ? 'KPSS P94 Puan Simülatörü'
@@ -472,7 +489,7 @@ export const ExamsView: React.FC<ExamsViewProps> = ({
       </div>
 
       {/* Exam History Table */}
-      <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
+      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
         <h3 className="font-display mb-4 text-base font-bold text-slate-900">
           Kayıtlı Deneme Sınavları ({sortedExams.length})
         </h3>

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
+  Bell,
   BookOpenCheck,
   CalendarDays,
   Compass,
@@ -10,8 +11,7 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
-  Shield,
-  Sparkles,
+  PenTool,
   TrendingUp,
   UserCog,
   X,
@@ -84,6 +84,9 @@ export function App() {
   const [selectedTrialPlan, setSelectedTrialPlan] = useState<PlanId | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [reportModalOpen, setReportModalOpen] = useState(false);
+  const [tabLoading, setTabLoading] = useState(false);
+  const [enteringApp, setEnteringApp] = useState(false);
+  const [alertsDrawerOpen, setAlertsDrawerOpen] = useState(false);
   const [mountNowMs] = useState(() => Date.now());
 
   useEffect(() => {
@@ -172,7 +175,7 @@ export function App() {
   if (!store) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#f4f7fb] text-sm font-medium text-slate-600">
-        Kademe yükleniyor...
+        kademeNET yükleniyor...
       </div>
     );
   }
@@ -249,6 +252,56 @@ export function App() {
     setStore((prev) => (prev ? { ...prev, currentUserId: user.id } : prev));
     setActiveTab('dashboard');
     window.history.pushState({ view: 'app', tab: 'dashboard' }, '', '#dashboard');
+    return null;
+  };
+
+  const handleResetPassword = async (
+    email: string,
+    newPassword: string
+  ): Promise<string | null> => {
+    const normalizedEmail = email.trim().toLowerCase();
+    if (!normalizedEmail) {
+      return 'Lütfen kayıtlı e-posta adresinizi girin.';
+    }
+
+    if (isSupabaseConfigured && supabase) {
+      const { error } = await supabase.auth.resetPasswordForEmail(
+        normalizedEmail,
+        {
+          redirectTo: window.location.origin,
+        }
+      );
+      if (error) {
+        return 'Şifre sıfırlama bağlantısı gönderilemedi. E-posta adresinizi kontrol edin.';
+      }
+      return null;
+    }
+
+    if (!store) {
+      return 'Oturum verisi henüz hazır değil. Lütfen tekrar deneyin.';
+    }
+    const target = store.users.find(
+      (u) => u.email.toLowerCase() === normalizedEmail && !u.isDemo
+    );
+    if (!target) {
+      return 'Bu e-posta adresiyle kayıtlı bir hesap bulunamadı.';
+    }
+    if (newPassword.length < 6) {
+      return 'Yeni şifreniz en az 6 karakter olmalıdır.';
+    }
+
+    const newHash = await hashPassword(newPassword);
+    setStore((prev) => {
+      if (!prev) return prev;
+      const next: AuthStoreState = {
+        ...prev,
+        users: prev.users.map((u) =>
+          u.id === target.id ? { ...u, passwordHash: newHash } : u
+        ),
+      };
+      saveAuthStore(next);
+      return next;
+    });
     return null;
   };
 
@@ -365,6 +418,8 @@ export function App() {
   };
 
   const handleQuickDemoLogin = async (track: ExamTrack = 'msu') => {
+    setEnteringApp(true);
+    window.setTimeout(() => setEnteringApp(false), 280);
     const isKpssDemo = track === 'kpss-ortaogretim';
     const targetDemoEmail = isKpssDemo ? KPSS_DEMO_EMAIL : DEMO_EMAIL;
     const existingDemo = store.users.find(
@@ -429,6 +484,8 @@ export function App() {
         key={`${authInitialMode}-${selectedTrack}-${selectedTrialPlan ?? 'none'}`}
         onLogin={handleLogin}
         onRegister={handleRegister}
+        onResetPassword={handleResetPassword}
+        isCloudAuth={isSupabaseConfigured}
         onQuickDemoLogin={() => handleQuickDemoLogin(selectedTrack)}
         initialMode={authInitialMode}
         initialTrack={selectedTrack}
@@ -672,10 +729,17 @@ export function App() {
   };
 
   const handleAddExam = (exam: Omit<MockExam, 'id'>) => {
-    updateCurrentUser((u) => ({
-      ...u,
-      exams: [...u.exams, { ...exam, id: `ex-${Date.now()}` }],
-    }));
+    updateCurrentUser((u) => {
+      const isTrialOnly =
+        !u.isDemo && (!u.subscription || u.subscription.pricePaid === 0);
+      if (isTrialOnly && u.exams.length >= 2) {
+        return u;
+      }
+      return {
+        ...u,
+        exams: [...u.exams, { ...exam, id: `ex-${Date.now()}` }],
+      };
+    });
   };
 
   const handleDeleteExam = (examId: string) => {
@@ -815,7 +879,7 @@ export function App() {
     ...(isKpssUser
       ? []
       : [{ id: 'fyt' as NavTab, label: 'FYT & Mülakat', icon: Dumbbell }]),
-    { id: 'practice', label: 'Mini Test Çöz', icon: Sparkles },
+    { id: 'practice', label: 'Soru Çöz', icon: PenTool },
     { id: 'pricing', label: 'Üyelik Planları', icon: Crown },
     { id: 'profile', label: 'Hesabım', icon: UserCog },
   ];
@@ -823,49 +887,81 @@ export function App() {
   const selectTab = (tab: NavTab) => {
     if (tab !== activeTab) {
       window.history.pushState({ view: 'app', tab }, '', `#${tab}`);
+      setTabLoading(true);
+      window.setTimeout(() => setTabLoading(false), 200);
     }
     setActiveTab(tab);
     setMobileMenuOpen(false);
   };
 
+  const accentBg = 'bg-[#1C1B1A]';
+  const accentText = isKpssUser ? 'text-emerald-700' : 'text-blue-700';
+
+  if (enteringApp) {
+    return (
+      <div className="min-h-screen bg-[#FAF9F7] lg:flex animate-pulse">
+        <aside className="hidden w-68 border-r border-stone-200 bg-white p-5 lg:block">
+          <div className="h-8 w-32 rounded-lg bg-stone-200" />
+          <div className="mt-6 h-14 w-full rounded-xl bg-stone-100" />
+          <div className="mt-6 space-y-2.5">
+            {[0, 1, 2, 3, 4, 5].map((i) => (
+              <div key={i} className="h-9 w-full rounded-xl bg-stone-100" />
+            ))}
+          </div>
+        </aside>
+        <div className="flex-1">
+          <div className="h-16 border-b border-stone-200 bg-white px-6" />
+          <div className="mx-auto max-w-7xl space-y-6 p-6">
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              {[0, 1, 2, 3].map((i) => (
+                <div key={i} className="h-28 rounded-2xl border border-stone-200 bg-white" />
+              ))}
+            </div>
+            <div className="h-72 rounded-2xl border border-stone-200 bg-white" />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className="min-h-screen bg-[#f4f7fb] text-slate-900 lg:flex">
+    <div className="min-h-screen bg-[#FAF9F7] text-[#1C1B1A] lg:flex">
       {/* Mobile Sidebar Overlay */}
       {mobileMenuOpen && (
         <div
-          className="fixed inset-0 z-40 bg-slate-900/50 lg:hidden"
+          className="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-xs lg:hidden"
           onClick={() => setMobileMenuOpen(false)}
         />
       )}
 
       {/* Left Sidebar */}
       <aside
-        className={`no-print fixed inset-y-0 left-0 z-50 flex w-68 flex-col justify-between border-r border-slate-200 bg-slate-950 text-white transition-transform lg:static lg:translate-x-0 ${
+        className={`no-print fixed inset-y-0 left-0 z-50 flex w-68 flex-col justify-between border-r border-slate-200 bg-white text-slate-900 transition-transform lg:static lg:translate-x-0 ${
           mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
         <div>
           {/* Brand */}
-          <div className="flex items-center justify-between border-b border-white/10 px-5 py-5">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-400 text-slate-950 shadow-sm">
-                <Shield className="h-5 w-5 fill-slate-950/15" />
+          <div className="flex items-center justify-between border-b border-slate-100 px-5 py-5">
+            <div className="flex items-center gap-2.5">
+              <div className={`flex h-9 w-9 items-center justify-center rounded-xl text-white shadow-xs ${accentBg}`}>
+                <GraduationCap className="h-5 w-5" />
               </div>
               <div>
-                <div className="font-display text-lg font-extrabold tracking-tight">
-                  Kademe
+                <div className="font-display text-lg font-extrabold tracking-tight text-slate-900">
+                  kademeNET
                 </div>
-                <div className="text-[10px] font-medium uppercase tracking-wider text-slate-400">
+                <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
                   {isKpssUser
-                    ? 'Ortaöğretim (P94) Paneli'
-                    : 'Sınav & 2. Aşama Paneli'}
+                    ? 'KPSS Ortaöğretim (P94)'
+                    : 'MSÜ & 2. Aşama Paneli'}
                 </div>
               </div>
             </div>
             <button
               type="button"
               onClick={() => setMobileMenuOpen(false)}
-              className="rounded-lg p-1 text-slate-400 hover:text-white lg:hidden"
+              className="rounded-lg p-1 text-slate-400 hover:text-slate-700 lg:hidden"
             >
               <X className="h-5 w-5" />
             </button>
@@ -875,21 +971,21 @@ export function App() {
           <button
             type="button"
             onClick={() => selectTab('profile')}
-            className="mx-4 mt-4 flex w-[calc(100%-2rem)] items-center gap-2.5 rounded-xl border border-white/10 bg-white/5 p-3 text-left transition hover:bg-white/10"
+            className="mx-4 mt-4 flex w-[calc(100%-2rem)] items-center gap-2.5 rounded-2xl border border-slate-200/80 bg-slate-50/80 p-3 text-left transition hover:bg-slate-100/80"
           >
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-amber-400/30 bg-amber-400/20 font-mono text-xs font-bold text-amber-300">
+            <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${accentBg} font-mono text-xs font-bold text-white shadow-xs`}>
               {currentUser.avatarInitials}
             </div>
             <div className="min-w-0 flex-1">
-              <div className="truncate text-xs font-bold text-white">
+              <div className="truncate text-xs font-bold text-slate-900">
                 {currentUser.fullName}
               </div>
-              <div className="truncate text-[11px] text-slate-400">
+              <div className="truncate text-[11px] text-slate-500">
                 {targetSchool.shortName} •{' '}
                 {currentUser.gender === 'Erkek' ? 'Erkek' : 'Kadın'}
               </div>
               {activePlan && (
-                <div className="mt-1 inline-flex items-center gap-1 rounded bg-amber-400/15 px-1.5 py-0.5 text-[10px] font-semibold text-amber-300">
+                <div className={`mt-1 inline-flex items-center gap-1 rounded-full bg-white px-2 py-0.5 text-[10px] font-bold shadow-2xs ${accentText}`}>
                   <Crown className="h-2.5 w-2.5" />
                   {activePlan.name}
                 </div>
@@ -909,8 +1005,8 @@ export function App() {
                   onClick={() => selectTab(item.id)}
                   className={`flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-left text-xs font-semibold transition ${
                     active
-                      ? 'bg-amber-400 text-slate-950 shadow-xs'
-                      : 'text-slate-300 hover:bg-white/10 hover:text-white'
+                      ? `${accentBg} text-white shadow-xs`
+                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
                   }`}
                 >
                   <span className="flex items-center gap-2.5">
@@ -921,7 +1017,7 @@ export function App() {
                     <span
                       className={`rounded-full px-1.5 py-0.5 font-mono text-[10px] font-bold ${
                         active
-                          ? 'bg-slate-950 text-amber-300'
+                          ? 'bg-white text-slate-900'
                           : 'bg-rose-500 text-white'
                       }`}
                     >
@@ -935,16 +1031,16 @@ export function App() {
         </div>
 
         {/* Sidebar Footer */}
-        <div className="space-y-3 border-t border-white/10 p-4">
-          <div className="rounded-xl bg-white/5 p-3 text-[11px] text-slate-300">
-            <div className="flex items-center justify-between font-semibold text-amber-300">
+        <div className="space-y-3 border-t border-slate-100 p-4">
+          <div className="rounded-2xl border border-slate-200/80 bg-slate-50 p-3 text-[11px] text-slate-600">
+            <div className={`flex items-center justify-between font-bold ${accentText}`}>
               <span>{isKpssUser ? 'KPSS Sınav Sayacı' : 'MSÜ Sınav Sayacı'}</span>
               <GraduationCap className="h-4 w-4" />
             </div>
-            <div className="mt-1 font-mono text-lg font-bold text-white">
+            <div className="mt-1 font-mono text-lg font-extrabold tabular-nums text-slate-900">
               {diffDays} Gün Kaldı
             </div>
-            <div className="text-[10px] text-slate-400">
+            <div className="text-[10px] text-slate-500">
               Hedef Tarih: {currentUser.targetExamDate}
             </div>
           </div>
@@ -952,7 +1048,7 @@ export function App() {
           <button
             type="button"
             onClick={handleLogout}
-            className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-white/10 py-2 text-[11px] font-semibold text-slate-300 transition hover:bg-rose-500/20 hover:text-rose-200"
+            className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white py-2 text-[11px] font-semibold text-slate-600 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700"
           >
             <LogOut className="h-3.5 w-3.5" />
             Çıkış Yap
@@ -963,17 +1059,17 @@ export function App() {
       {/* Main Content Area */}
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Top Header */}
-        <header className="no-print sticky top-0 z-30 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/90 bg-white/95 px-4 py-3 backdrop-blur-xs sm:px-6">
+        <header className="no-print sticky top-0 z-30 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 bg-white/90 px-4 py-3 backdrop-blur-md sm:px-6">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
-              className="rounded-xl border border-slate-200 p-2 text-slate-700 lg:hidden"
+              className="rounded-xl border border-slate-200 bg-white p-2 text-slate-700 lg:hidden"
             >
               <Menu className="h-5 w-5" />
             </button>
             <div>
-              <h1 className="font-display text-base font-bold text-slate-900 sm:text-lg">
+              <h1 className="font-display text-lg font-extrabold text-slate-900">
                 {navItems.find((n) => n.id === activeTab)?.label}
               </h1>
               <p className="hidden text-[11px] text-slate-500 sm:block">
@@ -993,9 +1089,9 @@ export function App() {
             <button
               type="button"
               onClick={() => selectTab('pricing')}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-bold text-amber-900 transition hover:bg-amber-100"
+              className={`inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold ${accentText} transition hover:bg-slate-100`}
             >
-              <Crown className="h-3.5 w-3.5 text-amber-600" />
+              <Crown className="h-3.5 w-3.5" />
               <span className="hidden md:inline">
                 {activePlan?.name ?? 'Plan Seç'}
               </span>
@@ -1004,10 +1100,24 @@ export function App() {
 
             <button
               type="button"
+              onClick={() => setAlertsDrawerOpen(true)}
+              className="relative inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-2xs transition hover:bg-slate-50"
+            >
+              <Bell className={`h-4 w-4 ${accentText}`} />
+              <span className="hidden sm:inline">Duyurular</span>
+              {urgentAlertCount > 0 && (
+                <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 font-mono text-[10px] font-bold text-white">
+                  {urgentAlertCount}
+                </span>
+              )}
+            </button>
+
+            <button
+              type="button"
               onClick={() => setReportModalOpen(true)}
               className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-2xs transition hover:bg-slate-50"
             >
-              <FileBarChart2 className="h-4 w-4 text-blue-600" />
+              <FileBarChart2 className={`h-4 w-4 ${accentText}`} />
               <span className="hidden sm:inline">Gelişim Raporum</span>
               <span className="sm:hidden">Rapor</span>
             </button>
@@ -1015,9 +1125,9 @@ export function App() {
             <button
               type="button"
               onClick={() => selectTab('profile')}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-900 px-3 py-2 text-xs font-semibold text-white transition hover:bg-slate-800"
+              className={`inline-flex items-center gap-1.5 rounded-xl ${accentBg} px-3 py-2 text-xs font-bold text-white shadow-xs transition hover:opacity-95`}
             >
-              <span className="flex h-4 w-4 items-center justify-center rounded bg-amber-400 font-mono text-[9px] font-extrabold text-slate-950">
+              <span className="flex h-4 w-4 items-center justify-center rounded bg-white font-mono text-[9px] font-extrabold text-slate-900">
                 {currentUser.avatarInitials}
               </span>
               <span className="hidden sm:inline">Hesabım</span>
@@ -1028,37 +1138,47 @@ export function App() {
         {/* Active View Content */}
         <main className="mx-auto w-full max-w-7xl flex-1 p-4 sm:p-6">
           {!currentUser.isDemo &&
-            currentUser.subscription &&
-            currentUser.subscription.pricePaid === 0 && (() => {
-              const activatedMs = new Date(
-                `${currentUser.subscription.activatedAt}T00:00:00`
-              ).getTime();
-              const trialEndMs = activatedMs + 10 * 24 * 60 * 60 * 1000;
-              const remMs = Math.max(0, trialEndMs - mountNowMs);
-              const remDays = Math.floor(remMs / (24 * 60 * 60 * 1000));
-              const remHours = Math.floor(
-                (remMs % (24 * 60 * 60 * 1000)) / (60 * 60 * 1000)
-              );
-              return (
-                <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs text-amber-950 shadow-2xs">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded-lg bg-slate-900 px-2.5 py-1 font-mono text-[11px] font-bold text-amber-300">
-                      Deneme Sayacı: {remDays} gün {remHours} sa kaldı
-                    </span>
-                    <span>
-                      <strong>Dikkat:</strong> 10 günlük ücretsiz deneme süreniz dolmadan iptal etmezseniz seçili paket ücreti kayıtlı kartınızdan otomatik kesilecektir.
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => selectTab('pricing')}
-                    className="rounded-xl bg-slate-900 px-3.5 py-1.5 font-bold text-amber-300 hover:bg-slate-800"
-                  >
-                    Üyelik / İptal →
-                  </button>
+            (!currentUser.subscription ||
+              currentUser.subscription.pricePaid === 0) && (
+              <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-blue-200 bg-blue-50/70 px-4 py-3 text-xs text-slate-800">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className={`rounded-lg ${accentBg} px-2.5 py-1 font-mono text-[11px] font-bold text-white`}>
+                    Ücretsiz Deneme Sürümü
+                  </span>
+                  <span>
+                    Günlük <strong>60 soru</strong>, yalnızca <strong>Deneme 1</strong> ve en fazla <strong>2 deneme kaydı</strong> açıktır. Tüm denemeler ve konu testleri için pakete geç.
+                  </span>
                 </div>
-              );
-            })()}
+                <button
+                  type="button"
+                  onClick={() => selectTab('pricing')}
+                  className={`rounded-xl ${accentBg} px-3.5 py-1.5 font-bold text-white hover:opacity-90`}
+                >
+                  Paketleri İncele →
+                </button>
+              </div>
+            )}
+          {tabLoading ? (
+            <div className="space-y-5 animate-pulse">
+              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                {[0, 1, 2, 3].map((i) => (
+                  <div key={i} className="h-28 rounded-2xl border border-slate-200 bg-white p-5">
+                    <div className="h-3 w-24 rounded bg-slate-200" />
+                    <div className="mt-4 h-7 w-20 rounded bg-slate-200" />
+                  </div>
+                ))}
+              </div>
+              <div className="h-64 rounded-2xl border border-slate-200 bg-white p-6">
+                <div className="h-4 w-48 rounded bg-slate-200" />
+                <div className="mt-4 space-y-3">
+                  <div className="h-3 w-full rounded bg-slate-100" />
+                  <div className="h-3 w-5/6 rounded bg-slate-100" />
+                  <div className="h-3 w-4/6 rounded bg-slate-100" />
+                </div>
+              </div>
+            </div>
+          ) : (
+          <div key={activeTab} className="animate-page-enter">
           {activeTab === 'dashboard' && (
             <DashboardView
               user={currentUser}
@@ -1109,7 +1229,7 @@ export function App() {
           {activeTab === 'fyt' && !isKpssUser && (
             <div className="space-y-4">
               {activePlan?.id !== 'pro-kombo' && (
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50/80 px-5 py-3.5 text-xs text-amber-950">
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#DFDBD2] bg-[#F2EDE2] px-5 py-3.5 text-xs text-[#121417]">
                   <div>
                     <strong className="font-bold">Pro Paket Önizlemesi:</strong>{' '}
                     FYT Parkur Hesaplayıcı ve Sözlü Mülakat Modülü tam kapsamlı olarak{' '}
@@ -1118,7 +1238,7 @@ export function App() {
                   <button
                     type="button"
                     onClick={() => selectTab('pricing')}
-                    className="rounded-xl bg-slate-900 px-3.5 py-1.5 text-xs font-bold text-amber-300 hover:bg-slate-800"
+                    className="rounded-md bg-[#14284B] px-3.5 py-1.5 text-xs font-semibold text-[#FAF8F4] hover:opacity-90"
                   >
                     Pro Pakete Geç
                   </button>
@@ -1159,8 +1279,57 @@ export function App() {
               onDeleteAccount={handleDeleteAccount}
             />
           )}
+          </div>
+          )}
         </main>
       </div>
+
+      {/* Right Slide-Over Drawer for Duyurular & Akıllı Uyarılar */}
+      {alertsDrawerOpen && (
+        <div className="fixed inset-0 z-50 flex justify-end">
+          <div
+            className="fixed inset-0 bg-slate-900/35 backdrop-blur-[1px]"
+            onClick={() => setAlertsDrawerOpen(false)}
+          />
+          <aside className="animate-drawer-slide relative z-10 flex h-full w-full max-w-md flex-col border-l border-slate-200 bg-white shadow-2xl">
+            <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+              <div>
+                <h2 className="font-display text-base font-bold text-slate-900">
+                  Duyurular &amp; Akıllı Uyarılar
+                </h2>
+                <p className="text-[11px] text-slate-500">
+                  kademeNET kişisel analiz bildirimleri
+                </p>
+              </div>
+              <button
+                type="button"
+                aria-label="Duyuruları kapat"
+                onClick={() => setAlertsDrawerOpen(false)}
+                className="rounded-lg border border-slate-200 p-1.5 text-slate-500 hover:bg-slate-50"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="flex-1 space-y-3 overflow-y-auto p-5">
+              {smartAlerts.length === 0 ? (
+                <div className="rounded-xl border border-dashed border-slate-200 p-6 text-center text-xs text-slate-500">
+                  Şimdilik yeni bir uyarı yok. Tempon stabil ilerliyor!
+                </div>
+              ) : (
+                smartAlerts.map((al) => (
+                  <div
+                    key={al.id}
+                    className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 text-xs"
+                  >
+                    <div className="font-bold text-slate-900">{al.title}</div>
+                    <p className="mt-1 leading-relaxed text-slate-600">{al.description}</p>
+                  </div>
+                ))
+              )}
+            </div>
+          </aside>
+        </div>
+      )}
 
       {reportModalOpen && (
         <ProgressReportModal

@@ -19,6 +19,11 @@ import type {
   PricingPlan,
   UserProfile,
 } from '../types';
+import {
+  getPaymentProviderLabel,
+  isLivePaymentConfigured,
+  startPlanCheckout,
+} from '../utils/payment';
 
 interface PricingPlansViewProps {
   user: UserProfile;
@@ -48,6 +53,8 @@ export const PricingPlansView: React.FC<PricingPlansViewProps> = ({
   const [couponInput, setCouponInput] = useState('');
   const [couponApplied, setCouponApplied] = useState(false);
   const [couponError, setCouponError] = useState('');
+  const [checkoutBusy, setCheckoutBusy] = useState(false);
+  const [checkoutError, setCheckoutError] = useState('');
 
   const getPlanPrice = (plan: PricingPlan) =>
     billingCycle === 'monthly' ? plan.monthlyPrice : plan.seasonalPrice;
@@ -87,12 +94,12 @@ export const PricingPlansView: React.FC<PricingPlansViewProps> = ({
       {isOnboarding && (
         <header className="mx-auto mb-8 flex max-w-6xl flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white px-5 py-3.5 shadow-xs">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-400 text-slate-950">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-white">
               <Shield className="h-5 w-5" />
             </div>
             <div>
               <div className="font-display text-base font-extrabold text-slate-900">
-                Kademe
+                kademeNET
               </div>
               <div className="text-[11px] text-slate-500">
                 Üyelik Kurulumu • {user.fullName}
@@ -106,7 +113,7 @@ export const PricingPlansView: React.FC<PricingPlansViewProps> = ({
               1. Üyelik Oluşturuldu
             </span>
             <span className="text-slate-300">→</span>
-            <span className="rounded-full bg-slate-900 px-3 py-1 text-amber-300">
+            <span className="rounded-full bg-blue-600 px-3 py-1 text-white">
               2. Üyelik Planı Seçimi
             </span>
             <span className="text-slate-300">→</span>
@@ -130,9 +137,9 @@ export const PricingPlansView: React.FC<PricingPlansViewProps> = ({
 
       <div className={isOnboarding ? 'mx-auto max-w-6xl space-y-8' : 'space-y-6'}>
         {/* Title + Billing Toggle */}
-        <div className="rounded-2xl border border-slate-200/80 bg-white p-6 text-center shadow-xs sm:p-8">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-900">
-            <Crown className="h-3.5 w-3.5 text-amber-700" />
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-xs sm:p-8">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-600">
+            <Crown className="h-3.5 w-3.5 text-blue-600" />
             {isOnboarding
               ? `Hoş geldin, ${user.fullName}!`
               : 'Üyelik Planları & Ücretlendirme'}
@@ -146,8 +153,8 @@ export const PricingPlansView: React.FC<PricingPlansViewProps> = ({
           </h2>
           <p className="mx-auto mt-2 max-w-2xl text-xs leading-relaxed text-slate-500 sm:text-sm">
             {isKpss
-              ? 'Tüm paketlerde ilk 10 gün ücretsiz deneme dahildir. GY-GK deneme analizi, KPSS P94 puan motoru ve kadro karşılaştırma modülleriyle hazırlan.'
-              : 'Tüm paketlerde ilk 10 gün ücretsiz deneme dahildir. Akıllı Trend Uyarıları, FYT parkur hesaplayıcısı ve Sözlü Mülakat modülüyle tam kapsamlı hazırlan.'}
+              ? 'Ücretsiz sürümde günlük 60 soru ve Deneme 1 açıktır. Tüm GY-GK denemeleri, konu testleri ve kadro karşılaştırma modülleri için pakete geç.'
+              : 'Ücretsiz sürümde günlük 60 soru ve Deneme 1 açıktır. Tüm denemeler, konu testleri, FYT parkur ve Sözlü Mülakat modülü için pakete geç.'}
           </p>
 
           {/* Billing Cycle Toggle */}
@@ -168,7 +175,7 @@ export const PricingPlansView: React.FC<PricingPlansViewProps> = ({
               onClick={() => setBillingCycle('seasonal')}
               className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 transition ${
                 billingCycle === 'seasonal'
-                  ? 'bg-slate-900 text-amber-300 shadow-xs'
+                  ? 'bg-blue-600 text-white shadow-xs'
                   : 'text-slate-500 hover:text-slate-900'
               }`}
             >
@@ -179,9 +186,11 @@ export const PricingPlansView: React.FC<PricingPlansViewProps> = ({
         </div>
 
         {/* Pricing Cards */}
-        <div className="mx-auto grid max-w-4xl gap-6 md:grid-cols-2">
+        <div className="mx-auto grid max-w-6xl gap-6 lg:grid-cols-3">
           {activePlans.map((plan) => {
-            const isCurrent = user.subscription?.planId === plan.id;
+            const isCurrent =
+              user.subscription?.planId === plan.id &&
+              user.subscription.pricePaid > 0;
             const price = getPlanPrice(plan);
             const isHighlighted = Boolean(plan.highlighted);
 
@@ -190,8 +199,8 @@ export const PricingPlansView: React.FC<PricingPlansViewProps> = ({
                 key={plan.id}
                 className={`relative flex flex-col justify-between rounded-2xl border p-6 transition ${
                   isHighlighted
-                    ? 'border-slate-900 bg-slate-950 text-white shadow-xl ring-2 ring-amber-400/50'
-                    : 'border-slate-200/90 bg-white text-slate-900 shadow-xs hover:border-slate-300'
+                    ? 'border-slate-900 bg-slate-900 text-white shadow-xl ring-2 ring-amber-400/50'
+                    : 'border-slate-200 bg-white text-slate-900 shadow-xs hover:border-slate-300'
                 }`}
               >
                 <div>
@@ -203,7 +212,7 @@ export const PricingPlansView: React.FC<PricingPlansViewProps> = ({
                       <span
                         className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide ${
                           isHighlighted
-                            ? 'bg-amber-400 text-slate-950'
+                            ? 'bg-blue-600 text-white'
                             : 'bg-blue-50 text-blue-700 border border-blue-200'
                         }`}
                       >
@@ -256,7 +265,7 @@ export const PricingPlansView: React.FC<PricingPlansViewProps> = ({
                           </span>
                           <span
                             className={`text-xs ${
-                              isHighlighted ? 'text-amber-300' : 'text-emerald-700'
+                              isHighlighted ? 'text-white' : 'text-emerald-700'
                             } font-semibold`}
                           >
                             12 Ay Erişim (10 Ay Fiyatına • 2 Ay Bedava)
@@ -285,7 +294,7 @@ export const PricingPlansView: React.FC<PricingPlansViewProps> = ({
                           <span
                             className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full ${
                               isHighlighted
-                                ? 'bg-amber-400/20 text-amber-300'
+                                ? 'bg-blue-600/20 text-white'
                                 : 'bg-emerald-100 text-emerald-700'
                             }`}
                           >
@@ -338,8 +347,8 @@ export const PricingPlansView: React.FC<PricingPlansViewProps> = ({
                       onClick={() => handlePlanClick(plan)}
                       className={`flex w-full items-center justify-center gap-1.5 rounded-xl py-3 text-xs font-bold transition ${
                         isHighlighted
-                          ? 'bg-amber-400 text-slate-950 hover:bg-amber-300'
-                          : 'bg-slate-900 text-white hover:bg-slate-800'
+                          ? 'bg-blue-600 text-white hover:bg-blue-700'
+                          : 'bg-blue-600 text-white hover:bg-blue-700'
                       }`}
                     >
                       {plan.ctaLabel}
@@ -354,11 +363,11 @@ export const PricingPlansView: React.FC<PricingPlansViewProps> = ({
 
         {/* Selected Paid Plan Activation Modal / Drawer */}
         {pendingPlan && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs">
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-blue-600/60 p-4 backdrop-blur-xs">
             <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl">
               <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-4">
                 <div>
-                  <span className="rounded-md bg-amber-100 px-2 py-0.5 text-[10px] font-bold uppercase text-amber-900">
+                  <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-bold uppercase text-slate-600">
                     Paket Aktivasyonu
                   </span>
                   <h3 className="font-display mt-1.5 text-lg font-bold text-slate-900">
@@ -441,19 +450,57 @@ export const PricingPlansView: React.FC<PricingPlansViewProps> = ({
                 </div>
 
                 <div className="rounded-xl border border-blue-200 bg-blue-50/70 p-3 text-[11px] leading-relaxed text-blue-900">
-                  <strong>Demo Ödeme Bilgisi:</strong> Bu yerel test ortamında gerçek kredi kartı çekimi yapılmaz. Onayladığında seçilen paket hesabında anında aktifleştirilir.
+                  {isLivePaymentConfigured() ? (
+                    <>
+                      <strong>{getPaymentProviderLabel()}:</strong> Güvenli ödeme sayfasına yönlendirileceksiniz. Ödeme tamamlandığında paketiniz otomatik açılır.
+                    </>
+                  ) : (
+                    <>
+                      <strong>Demo Ödeme Bilgisi:</strong> Canlı ödeme anahtarları (<code>VITE_PAYMENT_CHECKOUT_URL</code>) tanımlanmadığı için bu ortamda gerçek kart çekimi yapılmaz; onayladığında paket hesabında anında aktifleştirilir.
+                    </>
+                  )}
                 </div>
+
+                {checkoutError && (
+                  <div className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700">
+                    {checkoutError}
+                  </div>
+                )}
 
                 <button
                   type="button"
-                  onClick={() => {
-                    onSelectPlan(pendingPlan.id, billingCycle, finalPrice);
-                    setPendingPlan(null);
+                  disabled={checkoutBusy}
+                  onClick={async () => {
+                    setCheckoutError('');
+                    setCheckoutBusy(true);
+                    const result = await startPlanCheckout({
+                      userId: user.id,
+                      email: user.email,
+                      fullName: user.fullName,
+                      planId: pendingPlan.id,
+                      planName: pendingPlan.name,
+                      billingCycle,
+                      amountTry: finalPrice,
+                      couponCode: couponApplied ? 'MSU2027' : undefined,
+                    });
+                    setCheckoutBusy(false);
+                    if (result.status === 'error') {
+                      setCheckoutError(result.message ?? 'Ödeme başlatılamadı.');
+                      return;
+                    }
+                    if (result.status === 'activated_demo') {
+                      onSelectPlan(pendingPlan.id, billingCycle, finalPrice);
+                      setPendingPlan(null);
+                    }
                   }}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-slate-900 py-3 text-xs font-bold text-white hover:bg-slate-800"
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 py-3 text-xs font-bold text-white hover:bg-blue-700 disabled:opacity-60"
                 >
-                  <Sparkles className="h-4 w-4 text-amber-400" />
-                  Paketi Aktifleştir ve Panele Geç
+                  <Sparkles className="h-4 w-4 text-white" />
+                  {checkoutBusy
+                    ? 'Ödeme Başlatılıyor...'
+                    : isLivePaymentConfigured()
+                      ? `${getPaymentProviderLabel()} ile Öde (${finalPrice.toLocaleString('tr-TR')} ₺)`
+                      : 'Paketi Aktifleştir ve Panele Geç'}
                 </button>
               </div>
             </div>
@@ -486,7 +533,7 @@ export const PricingPlansView: React.FC<PricingPlansViewProps> = ({
           ].map((item) => (
             <div
               key={item.q}
-              className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs"
+              className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs"
             >
               <h4 className="text-xs font-bold text-slate-900">{item.q}</h4>
               <p className="mt-1.5 text-xs leading-relaxed text-slate-500">

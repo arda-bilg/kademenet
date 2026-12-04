@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { BookOpenCheck, Search, Star } from 'lucide-react';
 import type {
   UserProfile,
@@ -85,7 +85,7 @@ export const TopicsView: React.FC<TopicsViewProps> = ({
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
         <div>
           <div className="flex items-center gap-2">
             <BookOpenCheck className="h-5 w-5 text-emerald-600" />
@@ -130,7 +130,7 @@ export const TopicsView: React.FC<TopicsViewProps> = ({
               }
               className={`rounded-xl border p-3 text-left transition ${
                 active
-                  ? 'border-slate-900 bg-slate-900 text-white'
+                  ? 'border-slate-900 bg-blue-600 text-white'
                   : 'border-slate-200 bg-white hover:border-slate-300'
               }`}
             >
@@ -145,7 +145,7 @@ export const TopicsView: React.FC<TopicsViewProps> = ({
               >
                 <div
                   className={`h-full rounded-full ${
-                    active ? 'bg-amber-400' : 'bg-emerald-500'
+                    active ? 'bg-blue-600' : 'bg-emerald-500'
                   }`}
                   style={{ width: `${pct}%` }}
                 />
@@ -169,7 +169,7 @@ export const TopicsView: React.FC<TopicsViewProps> = ({
           onClick={() => setStatusFilter('Tümü')}
           className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${
             statusFilter === 'Tümü'
-              ? 'bg-slate-900 text-white'
+              ? 'bg-blue-600 text-white'
               : 'border border-slate-200 bg-white text-slate-600'
           }`}
         >
@@ -182,7 +182,7 @@ export const TopicsView: React.FC<TopicsViewProps> = ({
             onClick={() => setStatusFilter(st)}
             className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${
               statusFilter === st
-                ? 'bg-slate-900 text-white'
+                ? 'bg-blue-600 text-white'
                 : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
             }`}
           >
@@ -192,7 +192,7 @@ export const TopicsView: React.FC<TopicsViewProps> = ({
       </div>
 
       {/* Topic List */}
-      <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-xs">
+      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
         <div className="divide-y divide-slate-100">
           {filteredTopics.map((topic) => (
             <div
@@ -207,7 +207,7 @@ export const TopicsView: React.FC<TopicsViewProps> = ({
                   <span
                     className={`rounded-md px-2 py-0.5 text-[10px] font-semibold ${
                       topic.importance === 'Yüksek Önem'
-                        ? 'bg-amber-100 text-amber-900'
+                        ? 'bg-slate-100 text-slate-600'
                         : topic.importance === 'Orta'
                           ? 'bg-blue-50 text-blue-700'
                           : 'bg-slate-100 text-slate-500'
@@ -255,7 +255,7 @@ export const TopicsView: React.FC<TopicsViewProps> = ({
                       <Star
                         className={`h-4 w-4 ${
                           star <= topic.confidence
-                            ? 'fill-amber-400 text-amber-400'
+                            ? 'fill-amber-400 text-white'
                             : 'text-slate-200'
                         }`}
                       />

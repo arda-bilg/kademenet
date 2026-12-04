@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import {
   AlertTriangle,
   Crown,
@@ -88,9 +88,9 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
         <div className="flex items-center gap-3.5">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-900 font-mono text-base font-bold text-amber-300">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-600 font-mono text-base font-bold text-white">
             {user.avatarInitials}
           </div>
           <div>
@@ -115,13 +115,13 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
       </div>
 
       {/* Active Plan Banner */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-amber-200/80 bg-gradient-to-r from-slate-900 to-slate-800 p-5 text-white shadow-xs">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200/80 bg-gradient-to-r from-slate-900 to-slate-800 p-5 text-white shadow-xs">
         <div className="flex items-center gap-3.5">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-400 text-slate-950">
+          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-600 text-white">
             <Crown className="h-5 w-5" />
           </div>
           <div>
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-amber-300">
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-white">
               Aktif Üyelik Planın
             </div>
             <div className="font-display text-base font-bold">
@@ -142,7 +142,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
         <button
           type="button"
           onClick={onOpenPricing}
-          className="rounded-xl bg-amber-400 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-amber-300"
+          className="rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-blue-700"
         >
           Planı Değiştir / Yükselt
         </button>
@@ -150,7 +150,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 
       <div className="grid gap-6 lg:grid-cols-2">
         {/* Read-only Profile Summary */}
-        <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
           <div className="mb-4 flex items-center gap-2">
             <UserCog className="h-5 w-5 text-blue-600" />
             <h3 className="font-display text-base font-bold text-slate-900">
@@ -263,10 +263,10 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
         <div className="space-y-6">
           <form
             onSubmit={handlePasswordSubmit}
-            className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs"
+            className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs"
           >
             <div className="mb-4 flex items-center gap-2">
-              <KeyRound className="h-5 w-5 text-amber-600" />
+              <KeyRound className="h-5 w-5 text-blue-600" />
               <h3 className="font-display text-base font-bold text-slate-900">
                 Şifre Değiştir
               </h3>
@@ -325,7 +325,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               </div>
               <button
                 type="submit"
-                className="rounded-xl border border-slate-200 bg-slate-900 px-4 py-2 text-xs font-bold text-white hover:bg-slate-800"
+                className="rounded-xl border border-slate-200 bg-blue-600 px-4 py-2 text-xs font-bold text-white hover:bg-blue-700"
               >
                 Şifreyi Güncelle
               </button>

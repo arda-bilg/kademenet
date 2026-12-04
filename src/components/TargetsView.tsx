@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { CheckCircle2, Compass, Info, Shield, Target } from 'lucide-react';
 import { calcKpssP94 } from '../data/kpssData';
 import type { UserProfile, Gender, MsuSchool } from '../types';
@@ -57,10 +57,10 @@ export const TargetsView: React.FC<TargetsViewProps> = ({
   return (
     <div className="space-y-6">
       {/* Header + Filters */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
         <div>
           <div className="flex items-center gap-2">
-            <Compass className="h-5 w-5 text-amber-600" />
+            <Compass className="h-5 w-5 text-blue-600" />
             <h2 className="font-display text-lg font-bold text-slate-900">
               {isKpss
                 ? 'KPSS Ortaöğretim Hedef Kadro & P94 Taban Puanı Takibi'
@@ -84,7 +84,7 @@ export const TargetsView: React.FC<TargetsViewProps> = ({
                 onClick={() => onChangeGender(g)}
                 className={`rounded-lg px-3 py-1.5 transition ${
                   user.gender === g
-                    ? 'bg-slate-900 text-white shadow-2xs'
+                    ? 'bg-blue-600 text-white shadow-2xs'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
@@ -137,7 +137,7 @@ export const TargetsView: React.FC<TargetsViewProps> = ({
 
       {/* KPSS 2-Step Cascading Filter (Ministry -> Position) */}
       {isKpss && (
-        <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 className="font-display text-sm font-bold text-slate-900">
@@ -221,7 +221,7 @@ export const TargetsView: React.FC<TargetsViewProps> = ({
               className={`flex flex-col justify-between rounded-2xl border bg-white p-5 shadow-xs transition ${
                 isTarget
                   ? 'border-amber-400 ring-2 ring-amber-400/30'
-                  : 'border-slate-200/80 hover:border-slate-300'
+                  : 'border-slate-200 hover:border-slate-300'
               }`}
             >
               <div>
@@ -231,7 +231,7 @@ export const TargetsView: React.FC<TargetsViewProps> = ({
                       <span
                         className={`rounded-md px-2 py-0.5 text-[10px] font-bold uppercase ${
                           school.category === 'Harp Okulu'
-                            ? 'bg-slate-900 text-amber-300'
+                            ? 'bg-blue-600 text-white'
                             : 'bg-blue-100 text-blue-800'
                         }`}
                       >
@@ -243,7 +243,7 @@ export const TargetsView: React.FC<TargetsViewProps> = ({
                         {isKpss ? 'KPSS-P94' : `MSÜ-${school.puanTuru}`}
                       </span>
                       {isTarget && (
-                        <span className="inline-flex items-center gap-1 rounded-md bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-900">
+                        <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-600">
                           <Target className="h-3 w-3" />
                           Aktif Hedefin
                         </span>
@@ -279,7 +279,7 @@ export const TargetsView: React.FC<TargetsViewProps> = ({
                     </span>
                     <span
                       className={`font-mono font-bold ${
-                        gap >= 0 ? 'text-emerald-700' : 'text-amber-700'
+                        gap >= 0 ? 'text-emerald-700' : 'text-blue-600'
                       }`}
                     >
                       {gap >= 0
@@ -290,7 +290,7 @@ export const TargetsView: React.FC<TargetsViewProps> = ({
                   <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200">
                     <div
                       className={`h-full rounded-full transition-all ${
-                        gap >= 0 ? 'bg-emerald-500' : 'bg-amber-500'
+                        gap >= 0 ? 'bg-emerald-500' : 'bg-slate-1000'
                       }`}
                       style={{ width: `${progress}%` }}
                     />
@@ -363,7 +363,7 @@ export const TargetsView: React.FC<TargetsViewProps> = ({
                   <button
                     type="button"
                     onClick={() => onSetTargetSchool(school.id)}
-                    className="rounded-xl bg-slate-900 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-slate-800"
+                    className="rounded-xl bg-blue-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-blue-700"
                   >
                     Hedefim Yap
                   </button>

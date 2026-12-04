@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import {
   AlertOctagon,
   CheckCircle2,
@@ -62,11 +62,11 @@ export const FytInterviewView: React.FC<FytInterviewViewProps> = ({
   return (
     <div className="space-y-6">
       {/* Header Banner */}
-      <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
+      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
-              <Dumbbell className="h-5 w-5 text-amber-600" />
+              <Dumbbell className="h-5 w-5 text-blue-600" />
               <h2 className="font-display text-lg font-bold text-slate-900">
                 2. Seçim Aşamaları: FYT Fiziki Yeterlilik, Sağlık & Sözlü Mülakat
               </h2>
@@ -75,7 +75,7 @@ export const FytInterviewView: React.FC<FytInterviewViewProps> = ({
               Güncel MSB 3 branşlı FYT sistemi (1 dk Mekik, 1 dk Şınav, 400m Koşu — Barfiks kaldırılmıştır) ve mülakat hazırlık merkezi.
             </p>
           </div>
-          <div className="rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-semibold text-amber-300">
+          <div className="rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-semibold text-white">
             Aktif Kriter: {user.gender === 'Erkek' ? 'Erkek Aday' : 'Kadın Aday'}
           </div>
         </div>
@@ -85,7 +85,7 @@ export const FytInterviewView: React.FC<FytInterviewViewProps> = ({
       <div className="grid gap-6 lg:grid-cols-5">
         <form
           onSubmit={handleSaveFyt}
-          className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs lg:col-span-3"
+          className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs lg:col-span-3"
         >
           <div className="mb-4 flex items-center justify-between">
             <h3 className="font-display text-base font-bold text-slate-900">
@@ -97,7 +97,7 @@ export const FytInterviewView: React.FC<FytInterviewViewProps> = ({
                   ? 'bg-rose-100 text-rose-700'
                   : evalNow.totalScore >= 70
                     ? 'bg-emerald-100 text-emerald-700'
-                    : 'bg-amber-100 text-amber-800'
+                    : 'bg-slate-100 text-blue-600'
               }`}
             >
               {evalNow.totalScore} / 100 Puan
@@ -189,9 +189,9 @@ export const FytInterviewView: React.FC<FytInterviewViewProps> = ({
             </span>
             <button
               type="submit"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700"
             >
-              <Plus className="h-4 w-4 text-amber-400" />
+              <Plus className="h-4 w-4 text-white" />
               {savedNotice ? 'Ölçüm Kaydedildi ✓' : 'FYT Ölçümünü Kaydet'}
             </button>
           </div>
@@ -199,7 +199,7 @@ export const FytInterviewView: React.FC<FytInterviewViewProps> = ({
 
         {/* FYT History & Checklist */}
         <div className="space-y-5 lg:col-span-2">
-          <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
             <h3 className="font-display mb-3 text-sm font-bold text-slate-900">
               Geçmiş FYT Ölçümleri
             </h3>
@@ -240,7 +240,7 @@ export const FytInterviewView: React.FC<FytInterviewViewProps> = ({
             )}
           </div>
 
-          <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
             <div className="mb-3 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <FileCheck2 className="h-4 w-4 text-blue-600" />
@@ -288,7 +288,7 @@ export const FytInterviewView: React.FC<FytInterviewViewProps> = ({
       </div>
 
       {/* Sözlü Mülakat Flashcards */}
-      <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
+      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
         <div className="mb-4 flex items-center gap-2">
           <ShieldCheck className="h-5 w-5 text-slate-800" />
           <h3 className="font-display text-base font-bold text-slate-900">
@@ -304,14 +304,14 @@ export const FytInterviewView: React.FC<FytInterviewViewProps> = ({
                 className="flex flex-col justify-between rounded-xl border border-slate-200 bg-slate-50/50 p-4"
               >
                 <div>
-                  <span className="rounded bg-slate-900 px-2 py-0.5 text-[10px] font-bold text-amber-300">
+                  <span className="rounded bg-blue-600 px-2 py-0.5 text-[10px] font-bold text-white">
                     {card.category}
                   </span>
                   <p className="mt-2.5 text-sm font-bold text-slate-900">
                     “{card.question}”
                   </p>
                   {open && (
-                    <div className="mt-3 rounded-lg border border-amber-200 bg-amber-50/80 p-3 text-xs leading-relaxed text-amber-950">
+                    <div className="mt-3 rounded-lg border border-slate-200 bg-slate-100 p-3 text-xs leading-relaxed text-slate-900">
                       <strong>Mülakat İpucu:</strong> {card.tip}
                     </div>
                   )}

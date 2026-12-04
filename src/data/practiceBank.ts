@@ -134,12 +134,12 @@ export function getTestListForTopic(
       const n = idx + 1;
       return {
         testNumber: n,
-        title: isKpss ? `KPSS Tam Deneme ${n}` : `MSÜ Tam Deneme ${n}`,
+        title: `Deneme ${n}`,
         subtitle: isKpss
           ? '120 Soruluk Gerçek KPSS GY-GK Denemesi (30 TR • 30 MAT • 60 GK)'
           : '120 Soruluk Gerçek MSÜ Denemesi (40 TR • 40 MAT • 20 SOS • 20 FEN)',
         questionCount: 120,
-        minTier: n === 1 ? 'trial' : n <= 10 ? 'standard' : 'pro',
+        minTier: n === 1 ? 'trial' : n <= 50 ? 'standard' : 'pro',
       };
     });
   }
@@ -148,10 +148,10 @@ export function getTestListForTopic(
     const n = idx + 1;
     return {
       testNumber: n,
-      title: `${topicTitle} • Test ${n}`,
-      subtitle: `10 soruluk özgün konu testi (Set #${n})`,
+      title: `Test ${n}`,
+      subtitle: `${topicTitle} • 10 soruluk konu testi`,
       questionCount: 10,
-      minTier: n <= 15 ? 'standard' : 'pro',
+      minTier: n <= 20 ? 'standard' : 'pro',
     };
   });
 }

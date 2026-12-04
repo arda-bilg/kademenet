@@ -12,8 +12,6 @@ import {
   Lock,
   Mail,
   Scale,
-  Shield,
-  Sparkles,
 } from 'lucide-react';
 import type { ExamTrack, PlanId } from '../types';
 
@@ -57,21 +55,21 @@ const INFO_PAGES: Record<InfoPageSlug, InfoPageContent> = {
     category: 'Kurumsal',
     title: 'Hakkımızda',
     subtitle:
-      'Kademe; MSÜ ve KPSS Ortaöğretim adaylarının her denemede netlerini, puanlarını ve hazırlık disiplinini ölçerek kademelerini bir üst seviyeye taşımaları için geliştirilmiş bağımsız eğitim teknolojisi platformudur.',
+      'kademeNET; MSÜ ve KPSS Ortaöğretim adaylarının her denemede netlerini, puanlarını ve hazırlık disiplinini ölçerek kademelerini bir üst seviyeye taşımaları için geliştirilmiş bağımsız eğitim teknolojisi platformudur.',
     icon: Info,
     updatedAt: 'Son Güncelleme: Kasım 2026',
     sections: [
       {
-        heading: '1. Kademe Nedir ve Neden Kuruldu?',
+        heading: '1. kademeNET Nedir ve Neden Kuruldu?',
         paragraphs: [
           'Sınav hazırlık sürecinde öğrencilerin yaşadığı en büyük sorun yalnızca kaynak eksikliği değildir; asıl sorun hangi derste hangi konunun puanı aşağı çektiğini görememek, deneme sonuçlarını dağınık defterlerde kaybetmek ve haftalık etüt disiplinini sürdürememektir.',
-          'Kademe, hem Millî Savunma Üniversitesi (MSÜ) adaylarının hem de KPSS Ortaöğretim (P94) memur adaylarının tüm hazırlık verilerini tek bir akıllı panelde toplamak amacıyla kurulmuştur. Platformumuz, çözdüğünüz her konu testini ve 120 soruluk denemeyi ölçülebilir bir gelişim haritasına dönüştürür.',
+          'kademeNET, hem Millî Savunma Üniversitesi (MSÜ) adaylarının hem de KPSS Ortaöğretim (P94) memur adaylarının tüm hazırlık verilerini tek bir akıllı panelde toplamak amacıyla kurulmuştur. Platformumuz, çözdüğünüz her konu testini ve 120 soruluk denemeyi ölçülebilir bir gelişim haritasına dönüştürür.',
         ],
       },
       {
         heading: '2. İki Ayrı Sınav Kulvarı, Tek Disiplin',
         paragraphs: [
-          'Kademe içinde iki farklı sınav kulvarı birbirinden tamamen izole ve özelleştirilmiş biçimde çalışır. Kayıt sırasında veya tanıtım ekranında seçtiğiniz kulvara göre tüm puan motoru, konu listesi, hedef kurum/kadro rehberi ve soru bankası otomatik olarak şekillenir:',
+          'kademeNET içinde iki farklı sınav kulvarı birbirinden tamamen izole ve özelleştirilmiş biçimde çalışır. Kayıt sırasında veya tanıtım ekranında seçtiğiniz kulvara göre tüm puan motoru, konu listesi, hedef kurum/kadro rehberi ve soru bankası otomatik olarak şekillenir:',
         ],
         bullets: [
           'MSÜ Kulvarı: Harp Okulları (KHO, DHO, HHO) ve Astsubay MYO adayları için SAY, EA, SÖZ ve GN puan motoru, 400m koşu–şınav–mekik FYT parkur hesaplayıcı ve sözlü mülakat hazırlık kartları.',
@@ -81,14 +79,14 @@ const INFO_PAGES: Record<InfoPageSlug, InfoPageContent> = {
       {
         heading: '3. "Kademenizi Artırın" Yaklaşımımız',
         paragraphs: [
-          'Platformun adı olan "Kademe", hem askerî rütbe ve aşamaları hem de kamu memuriyetindeki kademe/derece ilerlemesini simgeler. Kademe’de her deneme kaydı, her çözülen konu testi ve tamamlanan her haftalık etüt görevi mevcut seviyenizi somut verilerle yukarı taşır.',
+          'Platformun adı olan "kademeNET", hem askerî rütbe ve aşamaları hem de kamu memuriyetindeki kademe/derece ilerlemesini simgeler. kademeNET’de her deneme kaydı, her çözülen konu testi ve tamamlanan her haftalık etüt görevi mevcut seviyenizi somut verilerle yukarı taşır.',
           'Hedeflediğiniz okul veya kadro taban puanına kaç net kaldığını anlık olarak görür, hangi derse öncelik vermeniz gerektiğini tahminlerle değil gerçek hata oranlarınızla belirlersiniz.',
         ],
       },
       {
         heading: '4. Bağımsızlık ve Resmî Kurum Beyanı',
         paragraphs: [
-          'Kademe; ÖSYM, Millî Savunma Bakanlığı (MSB), Millî Savunma Üniversitesi veya herhangi bir kamu kurum/bakanlığına bağlı resmî bir kuruluş değildir. Tamamen bireysel sınav hazırlık, deneme takibi ve performans analizi sunan bağımsız bir eğitim teknolojisi platformudur. Platformda yer alan geçmiş taban puanlar ve katsayı simülasyonları adaylara rehberlik amaçlı sunulmaktadır; resmî duyuru ve kılavuzlar için ilgili kurumların kendi internet siteleri esas alınmalıdır.',
+          'kademeNET; ÖSYM, Millî Savunma Bakanlığı (MSB), Millî Savunma Üniversitesi veya herhangi bir kamu kurum/bakanlığına bağlı resmî bir kuruluş değildir. Tamamen bireysel sınav hazırlık, deneme takibi ve performans analizi sunan bağımsız bir eğitim teknolojisi platformudur. Platformda yer alan geçmiş taban puanlar ve katsayı simülasyonları adaylara rehberlik amaçlı sunulmaktadır; resmî duyuru ve kılavuzlar için ilgili kurumların kendi internet siteleri esas alınmalıdır.',
         ],
       },
     ],
@@ -99,14 +97,14 @@ const INFO_PAGES: Record<InfoPageSlug, InfoPageContent> = {
     category: 'Kurumsal',
     title: 'Platform Özellikleri',
     subtitle:
-      '52.800 soruluk dev soru bankası, akıllı puan hesaplama motorları, haftalık etüt planlayıcı ve bulut senkronizasyonu ile Kademe’nin sunduğu tüm modülleri yakından inceleyin.',
-    icon: Sparkles,
+      '52.800 soruluk dev soru bankası, akıllı puan hesaplama motorları, haftalık etüt planlayıcı ve bulut senkronizasyonu ile kademeNET’nin sunduğu tüm modülleri yakından inceleyin.',
+    icon: BookOpenCheck,
     updatedAt: 'Tüm Modüller Aktif',
     sections: [
       {
         heading: '1. 52.800 Soruluk Özgün & Yeni Nesil Soru Bankası',
         paragraphs: [
-          'Kademe’nin Soru Çözüm & Deneme modülü, her iki sınav kulvarı için ayrı ayrı kurgulanmış toplam 52.800 benzersiz sorudan oluşur. Tüm sorular ÖSYM’nin güncel yeni nesil soru mantığına (paragraf çıkarım, I-II-III öncüllü analiz, çok adımlı problem) uygun olarak hazırlanmıştır.',
+          'kademeNET’nin Soru Çözüm & Deneme modülü, her iki sınav kulvarı için ayrı ayrı kurgulanmış toplam 52.800 benzersiz sorudan oluşur. Tüm sorular ÖSYM’nin güncel yeni nesil soru mantığına (paragraf çıkarım, I-II-III öncüllü analiz, çok adımlı problem) uygun olarak hazırlanmıştır.',
         ],
         bullets: [
           '150 Tam Kapsamlı Deneme (Kulvar Başına): Her deneme 120 sorudan oluşur (KPSS için 30 Türkçe + 30 Matematik + 60 Sosyal; MSÜ için 40 Türkçe + 40 Matematik + 20 Sosyal + 20 Fen).',
@@ -118,7 +116,7 @@ const INFO_PAGES: Record<InfoPageSlug, InfoPageContent> = {
       {
         heading: '2. Deneme Analiz & Puan Hesaplama Motoru',
         paragraphs: [
-          'Çözdüğünüz her denemenin doğru/yanlış sayılarını ders bazında girdiğinizde Kademe otomatik olarak netlerinizi (4 yanlış 1 doğruyu götürecek şekilde) hesaplar ve güncel katsayı simülasyonlarıyla tahmini puanınızı çıkarır.',
+          'Çözdüğünüz her denemenin doğru/yanlış sayılarını ders bazında girdiğinizde kademeNET otomatik olarak netlerinizi (4 yanlış 1 doğruyu götürecek şekilde) hesaplar ve güncel katsayı simülasyonlarıyla tahmini puanınızı çıkarır.',
         ],
         bullets: [
           'MSÜ Puan Türleri: SAY, EA, SÖZ ve GN puanlarının tamamı aynı anda hesaplanır; KHO, DHO, HHO ve Astsubay MYO taban puanlarıyla kıyaslanır.',
@@ -129,7 +127,7 @@ const INFO_PAGES: Record<InfoPageSlug, InfoPageContent> = {
       {
         heading: '3. MSÜ 2. Aşama: FYT Parkur & Sözlü Mülakat Modülü',
         paragraphs: [
-          'MSÜ yalnızca yazılı sınavdan ibaret değildir. Kademe, yazılı sınavın ardından gelen Fiziki Yeterlilik Testi (FYT) ve sözlü mülakat aşamalarını da aynı panelden yönetmenizi sağlar (KPSS kullanıcılarında bu menü otomatik gizlenir).',
+          'MSÜ yalnızca yazılı sınavdan ibaret değildir. kademeNET, yazılı sınavın ardından gelen Fiziki Yeterlilik Testi (FYT) ve sözlü mülakat aşamalarını da aynı panelden yönetmenizi sağlar (KPSS kullanıcılarında bu menü otomatik gizlenir).',
         ],
         bullets: [
           'Erkek ve Kadın aday standartlarına göre 400 metre koşu süresi, mekik ve şınav tekrar sayılarından 100 üzerinden anlık FYT puanı hesaplama.',
@@ -155,17 +153,17 @@ const INFO_PAGES: Record<InfoPageSlug, InfoPageContent> = {
   pricing: {
     slug: 'pricing',
     category: 'Kurumsal',
-    title: 'Ücretlendirme & 10 Gün Ücretsiz Deneme',
+    title: 'Ücretlendirme & Ücretsiz Deneme',
     subtitle:
-      'Şeffaf fiyatlandırma, sürpriz kesinti yok. Kademe’yi 10 gün boyunca ücretsiz deneyin; ihtiyacınıza uygun Standart veya Tam Hazırlık Pro paketle devam edin.',
+      'Şeffaf fiyatlandırma, sürpriz kesinti yok. Kartsız ücretsiz deneme sürümüyle sistemi test edin; ihtiyacınıza uygun Başlangıç, Standart veya Tam Hazırlık Pro paketle devam edin.',
     icon: CreditCard,
     updatedAt: 'Şeffaf Abonelik Politikası',
     sections: [
       {
-        heading: '1. 10 Günlük Ücretsiz Deneme Nasıl İşler?',
+        heading: '1. Ücretsiz Deneme Sürümü Nasıl İşler?',
         paragraphs: [
-          'Kademe’ye yeni kayıt olan her aday, seçtiği paketi 10 gün boyunca hiçbir ücret ödemeden tam performansla test edebilir. Deneme süreniz boyunca hesabınızın üst panelinde kalan gün sayacı canlı olarak gösterilir.',
-          'Kayıt aşamasında ön provizyon için kart bilgileri alınır ancak ilk 10 gün boyunca kartınızdan kesinlikle ücret çekilmez. Deneme süresi bitmeden önce Hesabım sekmesinden veya destek ekibimiz aracılığıyla aboneliğinizi iptal ederseniz hiçbir ödeme alınmaz. İptal edilmeyen denemeler, 10. günün sonunda seçilen paket tutarı üzerinden otomatik olarak devam eder.',
+          'kademeNET’ye yeni kayıt olan her aday, kredi kartı bilgisi girmeden ücretsiz deneme sürümüyle başlayabilir. Ücretsiz sürümde günlük 60 soru çözümü, 120 soruluk Tam Deneme 1 ve en fazla 2 deneme kaydı açıktır.',
+          'Konu testleri, süreli sınav modu, yanlış defteri ve tüm denemeler için dilediğiniz zaman Başlangıç, Standart veya Tam Hazırlık Pro paketlerinden birine geçebilirsiniz.',
         ],
       },
       {
@@ -174,7 +172,7 @@ const INFO_PAGES: Record<InfoPageSlug, InfoPageContent> = {
           'Platformda tamamen ücretsiz/kısıtlı bir başlangıç planı yerine tüm ciddi adaylara hitap eden iki net paket sunulmaktadır. Aylık ödemenin yanı sıra yıllık planda 12 ay kullanım için yalnızca 10 ay ücreti ödersiniz (2 ay ücretsiz avantajı):',
         ],
         bullets: [
-          'Standart Paket: Deneme 2–10 ve her konuda Test 1–15 erişimi, günlük 240 soru çözme limiti, temel net/puan analizi ve haftalık çalışma planlayıcı.',
+          'Standart Paket: Deneme 1–50 ve her konuda Test 1–20 erişimi, günlük 240 soru çözme limiti, süreli sınav/optik form ve haftalık çalışma ajandası.',
           'Tam Hazırlık Pro (En Çok Tercih Edilen — 449 ₺/ay veya 4.490 ₺/yıl): 150 tam deneme ve 1.680 konu testinin tamamına sınırsız erişim, günlük 500 soru limiti, tüm geçmiş deneme/FYT/kadro analizleri, öncelikli bulut senkronizasyonu ve tam gelişim raporu dışa aktarımı.',
         ],
       },
@@ -200,7 +198,7 @@ const INFO_PAGES: Record<InfoPageSlug, InfoPageContent> = {
       {
         heading: '1. Resmî İletişim Kanalları',
         paragraphs: [
-          'Kademe destek ekibi, adayların sınav hazırlık sürecinin kesintiye uğramaması için haftanın her günü (Pazartesi–Pazar) 09:00–21:00 saatleri arasında aktif olarak hizmet vermektedir.',
+          'kademeNET destek ekibi, adayların sınav hazırlık sürecinin kesintiye uğramaması için haftanın her günü (Pazartesi–Pazar) 09:00–21:00 saatleri arasında aktif olarak hizmet vermektedir.',
         ],
         bullets: [
           'Genel Destek & Üyelik İşlemleri: destek@kademe.app',
@@ -241,7 +239,7 @@ const INFO_PAGES: Record<InfoPageSlug, InfoPageContent> = {
       {
         heading: '1. Veri Sorumlusu ve Kapsam',
         paragraphs: [
-          '6698 sayılı Kişisel Verilerin Korunması Kanunu (“KVKK”) uyarınca, Kademe platformu üzerinden paylaştığınız kişisel verileriniz veri sorumlusu sıfatıyla Kademe tarafından aşağıda açıklanan kapsamda, hukuka ve dürüstlük kurallarına uygun olarak işlenmektedir.',
+          '6698 sayılı Kişisel Verilerin Korunması Kanunu (“KVKK”) uyarınca, kademeNET platformu üzerinden paylaştığınız kişisel verileriniz veri sorumlusu sıfatıyla kademeNET tarafından aşağıda açıklanan kapsamda, hukuka ve dürüstlük kurallarına uygun olarak işlenmektedir.',
         ],
       },
       {
@@ -251,7 +249,7 @@ const INFO_PAGES: Record<InfoPageSlug, InfoPageContent> = {
         ],
         bullets: [
           'Kimlik ve İletişim Verileri: Ad, soyad, e-posta adresi, şehir bilgisi ve tercih edilen sınav kulvarı (MSÜ / KPSS Ortaöğretim).',
-          'Hesap ve Güvenlik Verileri: Şifrelenmiş/özetlenmiş parola bilgisi, oturum kayıtları, üyelik planı ve 10 günlük deneme başlangıç tarihi.',
+          'Hesap ve Güvenlik Verileri: Şifrelenmiş/özetlenmiş parola bilgisi, oturum kayıtları ve üyelik planı bilgisi.',
           'Akademik ve Performans Verileri: Girdiğiniz deneme netleri, çözdüğünüz soru istatistikleri, haftalık çalışma görevleri, hedef okul/kadro seçimleri ve varsa MSÜ FYT kayıtları.',
           'Ödeme Ön Provizyon Bilgileri: Abonelik işlemleri sırasında güvenli ödeme altyapısı üzerinden doğrulanan kart son 4 hanesi ve son kullanma tarihi özeti (kart güvenlik kodu CVV kesinlikle açık metin olarak saklanmaz).',
         ],
@@ -264,7 +262,7 @@ const INFO_PAGES: Record<InfoPageSlug, InfoPageContent> = {
         bullets: [
           'Üyelik hesabınızın oluşturulması, doğrulanması ve farklı cihazlar arasında bulut senkronizasyonunun sağlanması.',
           'Deneme netlerinizin, puan simülasyonlarınızın, zayıf konularınızın ve kişisel gelişim raporlarınızın hesaplanması.',
-          'Abonelik, 10 günlük ücretsiz deneme ve müşteri destek süreçlerinin yürütülmesi.',
+          'Abonelik, ücretsiz deneme sürümü ve müşteri destek süreçlerinin yürütülmesi.',
         ],
       },
       {
@@ -295,7 +293,7 @@ const INFO_PAGES: Record<InfoPageSlug, InfoPageContent> = {
       {
         heading: '1. Veri Güvenliği ve Şifreleme',
         paragraphs: [
-          'Kademe üzerinde oluşturduğunuz tüm oturumlar ve veri aktarımları HTTPS/TLS protokolü üzerinden uçtan uca şifreli iletişimle gerçekleştirilir. Parolalarınız tek yönlü kriptografik özetleme (hashing) yöntemleriyle korunur; sistem yöneticileri dâhil hiç kimse parolanızı açık metin olarak göremez.',
+          'kademeNET üzerinde oluşturduğunuz tüm oturumlar ve veri aktarımları HTTPS/TLS protokolü üzerinden uçtan uca şifreli iletişimle gerçekleştirilir. Parolalarınız tek yönlü kriptografik özetleme (hashing) yöntemleriyle korunur; sistem yöneticileri dâhil hiç kimse parolanızı açık metin olarak göremez.',
         ],
       },
       {
@@ -325,21 +323,21 @@ const INFO_PAGES: Record<InfoPageSlug, InfoPageContent> = {
     category: 'Yasal & KVKK',
     title: 'Kullanım Koşulları & İade Politikası',
     subtitle:
-      'Kademe platformunun kullanım şartları, 10 günlük deneme ve abonelik kuralları, 14 gün iade politikası ve fikri mülkiyet hakları.',
+      'kademeNET platformunun kullanım şartları, üyelik ve abonelik kuralları, 14 gün iade politikası ve fikri mülkiyet hakları.',
     icon: FileText,
     updatedAt: 'Son Güncelleme: Kasım 2026',
     sections: [
       {
         heading: '1. Hizmetin Kapsamı ve Üyelik',
         paragraphs: [
-          'Kademe’ye üye olarak işbu Kullanım Koşulları’nı kabul etmiş sayılırsınız. Her üyelik hesabı yalnızca kayıtlı tek bir kullanıcıya özeldir; hesap bilgilerinin üçüncü kişilerle paylaşılması, ticari amaçla çoğaltılması veya otomatik botlarla soru bankasının taranması yasaktır.',
+          'kademeNET’ye üye olarak işbu Kullanım Koşulları’nı kabul etmiş sayılırsınız. Her üyelik hesabı yalnızca kayıtlı tek bir kullanıcıya özeldir; hesap bilgilerinin üçüncü kişilerle paylaşılması, ticari amaçla çoğaltılması veya otomatik botlarla soru bankasının taranması yasaktır.',
         ],
       },
       {
-        heading: '2. 10 Gün Ücretsiz Deneme ve Abonelik Yenileme',
+        heading: '2. Ücretsiz Deneme Sürümü ve Abonelik Yenileme',
         paragraphs: [
-          'Yeni üyeler seçtikleri paket kapsamında 10 gün boyunca ücretsiz deneme hakkından yararlanır. 10 günlük sürenin sonunda kullanıcı tarafından iptal edilmeyen üyelikler, seçilen aylık veya yıllık dönem tutarı üzerinden yenilenir.',
-          'Deneme süresi devam ederken yapılan iptallerde herhangi bir ücret tahsil edilmez ve deneme bitiminde erişim otomatik olarak sonlandırılır.',
+          'Ücretsiz deneme sürümü kartsız açılır ve sınırlı özellikler (günlük 60 soru, Tam Deneme 1 ve en fazla 2 deneme kaydı) içerir. Ücretli paketlere geçiş yaptığınızda aboneliğiniz seçilen aylık veya yıllık dönem tutarı üzerinden aktif edilir.',
+          'Aboneliğinizi Hesabım sekmesinden dilediğiniz zaman iptal edebilirsiniz.',
         ],
       },
       {
@@ -351,13 +349,13 @@ const INFO_PAGES: Record<InfoPageSlug, InfoPageContent> = {
       {
         heading: '4. Fikri Mülkiyet Hakları',
         paragraphs: [
-          'Kademe platformunun arayüz tasarımı, puan/net hesaplama algoritmaları, FYT değerlendirme motoru ve 52.800 soruluk özgün soru bankasındaki tüm metin ve çözüm açıklamaları Kademe’nin fikri mülkiyetindedir. Yazılı izin alınmaksızın kopyalanamaz, başka platformlarda yayınlanamaz veya ticari olarak dağıtılamaz.',
+          'kademeNET platformunun arayüz tasarımı, puan/net hesaplama algoritmaları, FYT değerlendirme motoru ve 52.800 soruluk özgün soru bankasındaki tüm metin ve çözüm açıklamaları kademeNET’nin fikri mülkiyetindedir. Yazılı izin alınmaksızın kopyalanamaz, başka platformlarda yayınlanamaz veya ticari olarak dağıtılamaz.',
         ],
       },
       {
         heading: '5. Sorumluluk Sınırı',
         paragraphs: [
-          'Kademe’de sunulan puan hesaplamaları, net projeksiyonları ve taban puan karşılaştırmaları geçmiş yıl ÖSYM/MSB/KPSS verilerine dayalı simülasyonlardır. Sınav sisteminde veya katsayılarda yapılacak resmî değişikliklerden dolayı Kademe kesin yerleştirme garantisi vermez.',
+          'kademeNET’de sunulan puan hesaplamaları, net projeksiyonları ve taban puan karşılaştırmaları geçmiş yıl ÖSYM/MSB/KPSS verilerine dayalı simülasyonlardır. Sınav sisteminde veya katsayılarda yapılacak resmî değişikliklerden dolayı kademeNET kesin yerleştirme garantisi vermez.',
         ],
       },
     ],
@@ -368,18 +366,18 @@ const INFO_PAGES: Record<InfoPageSlug, InfoPageContent> = {
     category: 'Yasal & KVKK',
     title: 'Çerez ve Tarayıcı Depolama Politikası',
     subtitle:
-      'Kademe’nin oturum sürekliliği ve kulvar tercihlerinizi korumak için kullandığı çerezler ve yerel depolama teknolojileri hakkında bilgilendirme.',
+      'kademeNET’nin oturum sürekliliği ve kulvar tercihlerinizi korumak için kullandığı çerezler ve yerel depolama teknolojileri hakkında bilgilendirme.',
     icon: Cookie,
     updatedAt: 'Yalnızca Zorunlu Çerezler',
     sections: [
       {
         heading: '1. Çerez ve Yerel Depolama (LocalStorage) Nedir?',
         paragraphs: [
-          'Çerezler ve modern tarayıcı depolama alanları (localStorage / sessionStorage), bir web uygulamasını ziyaret ettiğinizde tarayıcınızda saklanan küçük boyutlu veri dosyalarıdır. Kademe, reklam veya üçüncü taraf izleme amacıyla değil, yalnızca uygulamanın hızlı ve kesintisiz çalışması için bu teknolojilerden yararlanır.',
+          'Çerezler ve modern tarayıcı depolama alanları (localStorage / sessionStorage), bir web uygulamasını ziyaret ettiğinizde tarayıcınızda saklanan küçük boyutlu veri dosyalarıdır. kademeNET, reklam veya üçüncü taraf izleme amacıyla değil, yalnızca uygulamanın hızlı ve kesintisiz çalışması için bu teknolojilerden yararlanır.',
         ],
       },
       {
-        heading: '2. Kademe’de Kullanılan Depolama Türleri',
+        heading: '2. kademeNET’de Kullanılan Depolama Türleri',
         paragraphs: [
           'Platformumuzda kesinlikle reklam, yeniden pazarlama (remarketing) veya davranışsal takip çerezi kullanılmaz. Yalnızca şu zorunlu teknik veriler tutulur:',
         ],
@@ -392,7 +390,7 @@ const INFO_PAGES: Record<InfoPageSlug, InfoPageContent> = {
       {
         heading: '3. Çerezleri Nasıl Yönetebilirsiniz?',
         paragraphs: [
-          'Tarayıcınızın (Chrome, Edge, Safari, Firefox vb.) gizlilik ayarları bölümünden mevcut çerezleri ve site verilerini dilediğiniz zaman silebilir veya engelleyebilirsiniz. Ancak zorunlu oturum depolamasını tamamen engellemeniz durumunda Kademe paneline giriş yapma ve çalışma verilerinizi kaydetme özellikleri beklenen şekilde çalışmayabilir.',
+          'Tarayıcınızın (Chrome, Edge, Safari, Firefox vb.) gizlilik ayarları bölümünden mevcut çerezleri ve site verilerini dilediğiniz zaman silebilir veya engelleyebilirsiniz. Ancak zorunlu oturum depolamasını tamamen engellemeniz durumunda kademeNET paneline giriş yapma ve çalışma verilerinizi kaydetme özellikleri beklenen şekilde çalışmayabilir.',
         ],
       },
     ],
@@ -422,34 +420,25 @@ export const InfoPageView: React.FC<InfoPageViewProps> = ({
   const isKpss = selectedTrack === 'kpss-ortaogretim';
 
   return (
-    <div className="min-h-screen bg-[#f4f7fb] text-slate-900">
+    <div className="min-h-screen bg-slate-50 text-slate-900">
       {/* Top Bar */}
-      <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/95 backdrop-blur-md">
+      <header className="sticky top-0 z-30 border-b border-slate-200 bg-slate-50/95 backdrop-blur-sm">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={onBack}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 hover:text-slate-900"
+              className="inline-flex items-center gap-1.5 border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-900 transition hover:bg-slate-100"
             >
               <ArrowLeft className="h-4 w-4" />
               Ana Sayfaya Dön
             </button>
             <div className="hidden items-center gap-2.5 sm:flex">
-              <div
-                className={`flex h-9 w-9 items-center justify-center rounded-xl shadow-xs ${
-                  isKpss
-                    ? 'bg-emerald-500 text-slate-950'
-                    : 'bg-amber-400 text-slate-950'
-                }`}
-              >
-                <Shield className="h-4 w-4 fill-slate-950/15" />
-              </div>
               <div>
-                <div className="font-display text-base font-extrabold tracking-tight text-slate-900">
-                  Kademe
+                <div className="font-display font-extrabold text-2xl leading-none tracking-tight text-slate-900">
+                  kademeNET
                 </div>
-                <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                <div className="mt-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-600">
                   {page.category}
                 </div>
               </div>
@@ -459,9 +448,11 @@ export const InfoPageView: React.FC<InfoPageViewProps> = ({
           <button
             type="button"
             onClick={() => onStartTrial('pro-kombo', selectedTrack)}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-amber-300 shadow-xs transition hover:bg-slate-800"
+            className={`inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white transition ${
+              isKpss ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-blue-600 hover:bg-blue-700'
+            }`}
           >
-            10 Gün Ücretsiz Dene
+            Ücretsiz Başla
             <ArrowRight className="h-3.5 w-3.5" />
           </button>
         </div>
@@ -471,8 +462,8 @@ export const InfoPageView: React.FC<InfoPageViewProps> = ({
       <main className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[260px_1fr]">
         {/* Left Navigation */}
         <aside className="space-y-4">
-          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-            <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+          <div className="border border-slate-200 bg-white p-4">
+            <div className="font-mono text-[10.5px] font-semibold uppercase tracking-wider text-slate-600">
               Bilgi &amp; Yasal Sayfalar
             </div>
             <nav className="mt-3 space-y-1">
@@ -485,9 +476,9 @@ export const InfoPageView: React.FC<InfoPageViewProps> = ({
                     key={itemSlug}
                     type="button"
                     onClick={() => onSelectPage(itemSlug)}
-                    className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-semibold transition ${
+                    className={`flex w-full items-center gap-2.5 px-3 py-2 text-left text-xs font-semibold transition ${
                       active
-                        ? 'bg-slate-900 text-amber-300 shadow-xs'
+                        ? `${isKpss ? 'bg-emerald-600' : 'bg-blue-600'} text-white`
                         : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
                     }`}
                   >
@@ -499,44 +490,44 @@ export const InfoPageView: React.FC<InfoPageViewProps> = ({
             </nav>
           </div>
 
-          <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-950">
+          <div className="border border-slate-200 bg-slate-100 p-4 text-xs text-slate-900">
             <div className="flex items-center gap-2 font-bold">
-              <Clock className="h-4 w-4 text-amber-600" />
+              <Clock className="h-4 w-4 text-blue-600" />
               7/24 Destek &amp; Danışma
             </div>
-            <p className="mt-1.5 leading-relaxed text-amber-900/90">
+            <p className="mt-1.5 leading-relaxed text-slate-600">
               Sorularınız için haftanın her günü 09:00–21:00 arası{' '}
-              <strong>destek@kademe.app</strong> adresinden bize ulaşabilirsiniz.
+              <strong className="text-slate-900">destek@kademe.app</strong> adresinden bize ulaşabilirsiniz.
             </p>
           </div>
         </aside>
 
         {/* Article Body */}
-        <article className="space-y-6">
-          <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xs sm:p-10">
+        <article key={slug} className="animate-page-enter space-y-6">
+          <div className="border border-slate-200 bg-white p-6 sm:p-10">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">
-                <Icon className="h-3.5 w-3.5 text-amber-600" />
+              <span className="inline-flex items-center gap-1.5 border border-slate-200 bg-slate-100 px-3 py-1 font-mono text-[11px] font-semibold text-slate-900">
+                <Icon className="h-3.5 w-3.5 text-blue-600" />
                 {page.category}
               </span>
-              <span className="text-xs font-medium text-slate-400">
+              <span className="font-mono text-xs text-slate-600">
                 {page.updatedAt}
               </span>
             </div>
 
-            <h1 className="font-display mt-4 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+            <h1 className="font-display font-extrabold mt-4 text-3xl tracking-tight text-slate-900 sm:text-4xl">
               {page.title}
             </h1>
             <p className="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base">
               {page.subtitle}
             </p>
 
-            <hr className="my-7 border-slate-100" />
+            <hr className="my-7 border-slate-200" />
 
             <div className="space-y-8">
               {page.sections.map((section) => (
                 <section key={section.heading} className="space-y-3">
-                  <h2 className="font-display text-lg font-bold text-slate-900">
+                  <h2 className="text-lg font-bold text-slate-900">
                     {section.heading}
                   </h2>
                   {section.paragraphs.map((p, idx) => (
@@ -548,11 +539,11 @@ export const InfoPageView: React.FC<InfoPageViewProps> = ({
                     </p>
                   ))}
                   {section.bullets && section.bullets.length > 0 && (
-                    <ul className="mt-2 space-y-2 rounded-2xl border border-slate-100 bg-slate-50/80 p-4">
+                    <ul className="mt-2 space-y-2 border border-slate-200 bg-slate-50 p-4">
                       {section.bullets.map((b, bIdx) => (
                         <li
                           key={bIdx}
-                          className="flex items-start gap-2.5 text-sm leading-relaxed text-slate-700"
+                          className="flex items-start gap-2.5 text-sm leading-relaxed text-slate-900"
                         >
                           <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
                           <span>{b}</span>
@@ -566,24 +557,26 @@ export const InfoPageView: React.FC<InfoPageViewProps> = ({
           </div>
 
           {/* Bottom CTA */}
-          <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-slate-900 p-6 text-white sm:p-8">
+          <div className="flex flex-wrap items-center justify-between gap-4 border border-slate-200 bg-slate-100 p-6 sm:p-8">
             <div>
-              <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-300">
+              <div className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold uppercase tracking-wider text-blue-600">
                 <BookOpenCheck className="h-4 w-4" />
-                Kademe ile Hemen Başlayın
+                kademeNET ile Hemen Başlayın
               </div>
-              <h3 className="font-display mt-1 text-lg font-bold">
-                10 Gün Ücretsiz Deneyin, Her Denemede Kademenizi Artırın
+              <h3 className="font-display font-extrabold mt-1 text-2xl text-slate-900">
+                Ücretsiz Başlayın, Her Denemede Kademenizi Artırın
               </h3>
-              <p className="mt-1 text-xs text-slate-300">
-                MSÜ ve KPSS Ortaöğretim kulvarlarında 52.800 soruluk banka ve akıllı puan analizi.
+              <p className="mt-1 text-xs text-slate-600">
+                MSÜ ve KPSS Ortaöğretim kulvarlarında 58.400 soruluk banka ve akıllı puan analizi.
               </p>
             </div>
             <div className="flex flex-wrap gap-3">
               <button
                 type="button"
                 onClick={() => onStartTrial('pro-kombo', selectedTrack)}
-                className="inline-flex items-center gap-2 rounded-xl bg-amber-400 px-5 py-3 text-xs font-bold text-slate-950 transition hover:bg-amber-300"
+                className={`inline-flex items-center gap-2 px-5 py-3 text-xs font-semibold text-white transition ${
+                  isKpss ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-blue-600 hover:bg-blue-700'
+                }`}
               >
                 Ücretsiz Denemeyi Başlat
                 <ArrowRight className="h-4 w-4" />
@@ -591,7 +584,7 @@ export const InfoPageView: React.FC<InfoPageViewProps> = ({
               <button
                 type="button"
                 onClick={onBack}
-                className="rounded-xl border border-slate-700 px-4 py-3 text-xs font-semibold text-slate-200 transition hover:bg-slate-800"
+                className="border border-slate-200 bg-white px-4 py-3 text-xs font-semibold text-slate-900 transition hover:bg-slate-50"
               >
                 Ana Sayfaya Dön
               </button>
