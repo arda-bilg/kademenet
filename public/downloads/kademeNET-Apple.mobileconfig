@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>PayloadContent</key>
+  <array>
+    <dict>
+      <key>FullScreen</key>
+      <true/>
+      <key>Icon</key>
+      <data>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</data>
+      <key>IgnoreManifestScope</key>
+      <true/>
+      <key>IsRemovable</key>
+      <true/>
+      <key>Label</key>
+      <string>kademeNET</string>
+      <key>PayloadDescription</key>
+      <string>kademeNET MSÜ &amp; KPSS Ortaöğretim Hazırlık Uygulaması</string>
+      <key>PayloadDisplayName</key>
+      <string>kademeNET Uygulama Kısayolu</string>
+      <key>PayloadIdentifier</key>
+      <string>app.kademenet.webclip</string>
+      <key>PayloadType</key>
+      <string>com.apple.webClip.managed</string>
+      <key>PayloadUUID</key>
+      <string>9B2E1E4A-8D42-4F6B-9E10-2A3C4D5E6F01</string>
+      <key>PayloadVersion</key>
+      <integer>1</integer>
+      <key>Precomposed</key>
+      <true/>
+      <key>URL</key>
+      <string>https://kademenet.app/</string>
+    </dict>
+  </array>
+  <key>PayloadDescription</key>
+  <string>kademeNET uygulamasını iPhone, iPad veya Mac ana ekranınıza tam ekran uygulama olarak ekler.</string>
+  <key>PayloadDisplayName</key>
+  <string>kademeNET</string>
+  <key>PayloadIdentifier</key>
+  <string>app.kademenet.profile</string>
+  <key>PayloadOrganization</key>
+  <string>kademeNET</string>
+  <key>PayloadRemovalDisallowed</key>
+  <false/>
+  <key>PayloadType</key>
+  <string>Configuration</string>
+  <key>PayloadUUID</key>
+  <string>9B2E1E4A-8D42-4F6B-9E10-2A3C4D5E6F00</string>
+  <key>PayloadVersion</key>
+  <integer>1</integer>
+</dict>
+</plist>

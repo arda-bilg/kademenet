@@ -1,0 +1,22 @@
+{
+  "name": "kademeNET — MSÜ & KPSS P94 Hazırlık",
+  "short_name": "kademeNET",
+  "description": "MSÜ ve KPSS Ortaöğretim (P94) için 150 tam deneme, 40 konu testi, puan hesaplama ve FYT rehberi.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FAF9F7",
+  "theme_color": "#1C1B1A",
+  "lang": "tr",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

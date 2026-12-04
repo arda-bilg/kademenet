@@ -4,10 +4,13 @@ import {
   ArrowRight,
   CalendarDays,
   Check,
+  Download,
   Dumbbell,
+  Monitor,
   Pause,
   Play,
   Plus,
+  Smartphone,
   TrendingUp,
   X,
 } from 'lucide-react';
@@ -1320,6 +1323,98 @@ export const LandingView: React.FC<LandingViewProps> = ({
         </Reveal>
       </section>
 
+      {/* Download Apps Section (Windows, Android, Apple) */}
+      <section id="indir" className="mx-auto max-w-6xl px-4 pb-14 pt-4 sm:px-6">
+        <Reveal>
+          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-10">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-blue-700">
+                  <Download className="h-3.5 w-3.5" />
+                  Masaüstü &amp; Mobil Uygulamalar
+                </span>
+                <h2 className="mt-3 font-display text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+                  kademeNET&apos;i Cihazına İndir
+                </h2>
+                <p className="mt-1.5 max-w-2xl text-sm text-slate-600">
+                  Windows bilgisayarında, Android telefonunda veya Apple cihazında tek tıkla kurulum dosyasını indir ve tam ekran uygulama olarak kullan.
+                </p>
+              </div>
+              <span className="text-xs font-medium text-slate-500">
+                v1.0 • Ücretsiz Kurulum
+              </span>
+            </div>
+
+            <div className="mt-6 grid gap-4 sm:grid-cols-3">
+              {/* Windows */}
+              <a
+                href="/downloads/kademeNET-Windows.exe"
+                download="kademeNET-Windows.exe"
+                className="group flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50/70 p-4 transition hover:-translate-y-0.5 hover:border-blue-300 hover:bg-blue-50/40 hover:shadow-md"
+              >
+                <div className="flex items-center gap-3.5">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-900 text-white transition group-hover:bg-blue-700">
+                    <Monitor className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <div className="text-sm font-extrabold text-slate-900">Windows</div>
+                    <div className="text-xs text-slate-500">Windows 10 / 11 (.exe)</div>
+                  </div>
+                </div>
+                <span className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1.5 text-xs font-bold text-slate-800 shadow-sm ring-1 ring-slate-200 group-hover:bg-blue-700 group-hover:text-white group-hover:ring-blue-700">
+                  <Download className="h-3.5 w-3.5" />
+                  İndir
+                </span>
+              </a>
+
+              {/* Android */}
+              <a
+                href="/downloads/kademeNET-Android.apk"
+                download="kademeNET-Android.apk"
+                className="group flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50/70 p-4 transition hover:-translate-y-0.5 hover:border-emerald-300 hover:bg-emerald-50/40 hover:shadow-md"
+              >
+                <div className="flex items-center gap-3.5">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white transition group-hover:bg-emerald-700">
+                    <Smartphone className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <div className="text-sm font-extrabold text-slate-900">Android</div>
+                    <div className="text-xs text-slate-500">Android APK Paketi (.apk)</div>
+                  </div>
+                </div>
+                <span className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1.5 text-xs font-bold text-slate-800 shadow-sm ring-1 ring-slate-200 group-hover:bg-emerald-600 group-hover:text-white group-hover:ring-emerald-600">
+                  <Download className="h-3.5 w-3.5" />
+                  İndir
+                </span>
+              </a>
+
+              {/* Apple */}
+              <a
+                href="/downloads/kademeNET-Apple.mobileconfig"
+                download="kademeNET-Apple.mobileconfig"
+                className="group flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50/70 p-4 transition hover:-translate-y-0.5 hover:border-slate-400 hover:bg-slate-100 hover:shadow-md"
+              >
+                <div className="flex items-center gap-3.5">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-800 text-white transition group-hover:bg-black">
+                    <svg className="h-5 w-5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M16.365 1.43c0 1.14-.493 2.27-1.177 3.08-.744.9-1.99 1.57-2.987 1.57-.12 0-.23-.02-.3-.03-.01-.06-.04-.22-.04-.39 0-1.15.572-2.27 1.206-2.98.804-.94 2.142-1.64 3.248-1.68.03.13.05.28.05.43zm4.565 15.71c-.03.07-.463 1.58-1.518 3.12-.945 1.34-1.94 2.71-3.43 2.71-1.517 0-1.9-.88-3.63-.88-1.698 0-2.302.91-3.67.91-1.377 0-2.332-1.26-3.428-2.8-1.287-1.82-2.323-4.63-2.323-7.28 0-4.28 2.797-6.55 5.552-6.55 1.448 0 2.675.95 3.6.95.865 0 2.222-1.01 3.902-1.01.613 0 2.886.06 4.374 2.19-.13.09-2.383 1.37-2.383 4.19 0 3.26 2.854 4.42 2.955 4.45z" />
+                    </svg>
+                  </div>
+                  <div>
+                    <div className="text-sm font-extrabold text-slate-900">Apple (iOS &amp; Mac)</div>
+                    <div className="text-xs text-slate-500">Kurulum Profili (.mobileconfig)</div>
+                  </div>
+                </div>
+                <span className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1.5 text-xs font-bold text-slate-800 shadow-sm ring-1 ring-slate-200 group-hover:bg-slate-900 group-hover:text-white group-hover:ring-slate-900">
+                  <Download className="h-3.5 w-3.5" />
+                  İndir
+                </span>
+              </a>
+            </div>
+          </div>
+        </Reveal>
+      </section>
+
       {/* Bottom Dark CTA Banner */}
       <section className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
         <Reveal>
@@ -1440,6 +1535,11 @@ export const LandingView: React.FC<LandingViewProps> = ({
                 <button type="button" onClick={() => onQuickDemoLogin(selectedTrack)} className="hover:text-slate-900 hover:underline">
                   Demo Hesapla İncele
                 </button>
+              </li>
+              <li>
+                <a href="#indir" className="font-semibold text-blue-700 hover:underline">
+                  Uygulamayı İndir (Win / Android / Apple)
+                </a>
               </li>
             </ul>
           </div>
