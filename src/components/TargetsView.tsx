@@ -1,4 +1,4 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
 import { CheckCircle2, Compass, Info, Shield, Target } from 'lucide-react';
 import { calcKpssP94 } from '../data/kpssData';
 import type { UserProfile, Gender, MsuSchool } from '../types';
