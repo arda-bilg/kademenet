@@ -87,3 +87,89 @@ export async function fetchCloudQuestions(
     explanation: String(row.explanation),
   }));
 }
+
+export async function fetchCloudAdminConfig<T>(key: string): Promise<T | null> {
+  if (!supabase) return null;
+  const { data, error } = await supabase
+    .from('admin_config')
+    .select('value')
+    .eq('key', key)
+    .maybeSingle();
+  if (error || !data?.value) return null;
+  return data.value as T;
+}
+
+export async function upsertCloudAdminConfig(
+  key: string,
+  value: unknown
+): Promise<void> {
+  if (!supabase) return;
+  await supabase.from('admin_config').upsert(
+    { key, value, updated_at: new Date().toISOString() },
+    { onConflict: 'key' }
+  );
+}
+
+export async function insertCloudSupportRequest(req: {
+  id: string;
+  userId: string;
+  userName: string;
+  userEmail: string;
+  subject: string;
+  message: string;
+  status: string;
+  createdAt: string;
+}): Promise<void> {
+  if (!supabase) return;
+  await supabase.from('support_requests').insert({
+    id: req.id,
+    user_id: req.userId,
+    user_name: req.userName,
+    user_email: req.userEmail,
+    subject: req.subject,
+    message: req.message,
+    status: req.status,
+    created_at: req.createdAt,
+  });
+}
+
+export async function fetchCloudSupportRequests(): Promise<
+  Array<{
+    id: string;
+    userName: string;
+    userEmail: string;
+    subject: string;
+    message: string;
+    status: 'yeni' | 'inceleniyor' | 'cozuldu';
+    createdAt: string;
+  }> | null
+> {
+  if (!supabase) return null;
+  const { data, error } = await supabase
+    .from('support_requests')
+    .select('id, user_name, user_email, subject, message, status, created_at')
+    .order('created_at', { ascending: false });
+  if (error || !data) return null;
+  return data.map((r) => ({
+    id: String(r.id),
+    userName: String(r.user_name),
+    userEmail: String(r.user_email),
+    subject: String(r.subject),
+    message: String(r.message),
+    status: r.status as 'yeni' | 'inceleniyor' | 'cozuldu',
+    createdAt: String(r.created_at),
+  }));
+}
+
+export async function syncCloudSupportRequestAction(
+  action: 'update' | 'delete',
+  id: string,
+  status?: string
+): Promise<void> {
+  if (!supabase) return;
+  if (action === 'delete') {
+    await supabase.from('support_requests').delete().eq('id', id);
+  } else if (status) {
+    await supabase.from('support_requests').update({ status }).eq('id', id);
+  }
+}

@@ -6,7 +6,11 @@ import {
 } from '../data/msuData';
 import { buildKpssTopics, KPSS_STARTER_TASKS } from '../data/kpssData';
 import type { ExamTrack, Gender, StudyTask, UserProfile } from '../types';
-import { ADMIN_EMAIL, ADMIN_PASSWORD_PLAIN } from './adminStore';
+import { ADMIN_EMAIL } from './adminStore';
+
+// Pre-computed SHA-256 hash of default local admin password (never stored in plaintext)
+const DEFAULT_LOCAL_ADMIN_HASH =
+  'd38fc06a148c84dfedf9158f622b625abd11c71b8f4cc711ee4f7f7bd6087424';
 
 export const AUTH_STORAGE_KEY = 'msu_plus_auth_v1';
 const LEGACY_STORAGE_KEY = 'msu_kocplus_state_v1';
@@ -97,8 +101,7 @@ export async function loadInitialAuthStore(): Promise<AuthStoreState> {
                 : null,
         }));
         if (!migratedUsers.some((u) => u.email.toLowerCase() === ADMIN_EMAIL)) {
-          const adminHash = await hashPassword(ADMIN_PASSWORD_PLAIN);
-          migratedUsers.push(createAdminMember(adminHash));
+          migratedUsers.push(createAdminMember(DEFAULT_LOCAL_ADMIN_HASH));
         }
         return {
           currentUserId: parsed.currentUserId ?? null,
@@ -112,8 +115,7 @@ export async function loadInitialAuthStore(): Promise<AuthStoreState> {
 
   const demoHash = await hashPassword(DEMO_PASSWORD_PLAIN);
   const demoUser = createDemoMember(demoHash);
-  const adminHash = await hashPassword(ADMIN_PASSWORD_PLAIN);
-  const adminUser = createAdminMember(adminHash);
+  const adminUser = createAdminMember(DEFAULT_LOCAL_ADMIN_HASH);
   return {
     currentUserId: null,
     users: [demoUser, adminUser],

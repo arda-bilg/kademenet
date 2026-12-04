@@ -1,5 +1,6 @@
-export const ADMIN_EMAIL = 'admin@kademenet.app';
-export const ADMIN_PASSWORD_PLAIN = 'kademeAdmin2027';
+export const ADMIN_EMAIL = (
+  import.meta.env.VITE_ADMIN_EMAIL?.trim().toLowerCase() || 'admin@kademenet.app'
+);
 
 export interface CouponItem {
   id: string;

@@ -32,7 +32,6 @@ interface AuthViewProps {
   onResetPassword?: (email: string, newPassword: string) => Promise<string | null>;
   isCloudAuth?: boolean;
   onQuickDemoLogin: (track?: ExamTrack) => void;
-  onQuickAdminLogin?: () => void;
   initialMode?: 'login' | 'register';
   initialTrack?: ExamTrack;
   selectedTrialPlan?: PlanId | null;
@@ -45,7 +44,6 @@ export const AuthView: React.FC<AuthViewProps> = ({
   onResetPassword,
   isCloudAuth = false,
   onQuickDemoLogin,
-  onQuickAdminLogin,
   initialMode = 'login',
   initialTrack = 'msu',
   onBackToLanding,
@@ -408,23 +406,14 @@ export const AuthView: React.FC<AuthViewProps> = ({
                 <ArrowRight className="h-4 w-4" />
               </button>
 
-              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-stone-100 pt-4 text-center">
+              <div className="border-t border-stone-100 pt-4 text-center">
                 <button
                   type="button"
                   onClick={() => onQuickDemoLogin(regTrack)}
                   className="text-xs font-semibold text-stone-600 underline hover:text-[#1C1B1A]"
                 >
-                  Demo Hesapla incele →
+                  Kayıt olmadan Demo Hesapla incele →
                 </button>
-                {onQuickAdminLogin && (
-                  <button
-                    type="button"
-                    onClick={onQuickAdminLogin}
-                    className="text-xs font-semibold text-blue-700 underline hover:text-blue-900"
-                  >
-                    Yönetici Paneli →
-                  </button>
-                )}
               </div>
             </form>
           ) : (

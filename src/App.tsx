@@ -64,9 +64,14 @@ import type {
 } from './types';
 import {
   deleteCloudProfile,
+  fetchCloudAdminConfig,
   fetchCloudProfile,
+  fetchCloudSupportRequests,
+  insertCloudSupportRequest,
   isSupabaseConfigured,
   supabase,
+  syncCloudSupportRequestAction,
+  upsertCloudAdminConfig,
   upsertCloudProfile,
 } from './lib/supabase';
 import {
@@ -137,6 +142,29 @@ export function App() {
               currentUserId: cloudProfile.id,
               users: [cloudProfile, ...others],
             };
+          }
+          const [cloudCoupons, cloudAnnouncements, cloudSettings, cloudReqs] =
+            await Promise.all([
+              fetchCloudAdminConfig<CouponItem[]>('coupons'),
+              fetchCloudAdminConfig<SiteAnnouncement[]>('announcements'),
+              fetchCloudAdminConfig<SystemSettings>('system_settings'),
+              fetchCloudSupportRequests(),
+            ]);
+          if (cloudCoupons) {
+            saveCoupons(cloudCoupons);
+            setCoupons(cloudCoupons);
+          }
+          if (cloudAnnouncements) {
+            saveSiteAnnouncements(cloudAnnouncements);
+            setSiteAnnouncements(cloudAnnouncements);
+          }
+          if (cloudSettings) {
+            saveSystemSettings(cloudSettings);
+            setSystemSettings(cloudSettings);
+          }
+          if (cloudReqs) {
+            saveSupportRequests(cloudReqs);
+            setSupportRequests(cloudReqs);
           }
         }
       }
@@ -284,14 +312,6 @@ export function App() {
     setActiveTab(landingTab);
     window.history.pushState({ view: 'app', tab: landingTab }, '', `#${landingTab}`);
     return null;
-  };
-
-  const handleQuickAdminLogin = () => {
-    const adminUser = store.users.find((u) => u.isAdmin || u.email.toLowerCase() === ADMIN_EMAIL);
-    if (!adminUser) return;
-    setStore((prev) => (prev ? { ...prev, currentUserId: adminUser.id } : prev));
-    setActiveTab('admin');
-    window.history.pushState({ view: 'app', tab: 'admin' }, '', '#admin');
   };
 
   const handleResetPassword = async (
@@ -529,7 +549,6 @@ export function App() {
         onResetPassword={handleResetPassword}
         isCloudAuth={isSupabaseConfigured}
         onQuickDemoLogin={() => handleQuickDemoLogin(selectedTrack)}
-        onQuickAdminLogin={handleQuickAdminLogin}
         initialMode={authInitialMode}
         initialTrack={selectedTrack}
         selectedTrialPlan={selectedTrialPlan}
@@ -1385,6 +1404,12 @@ export function App() {
                   message,
                 });
                 setSupportRequests(next);
+                if (isSupabaseConfigured && next[0]) {
+                  void insertCloudSupportRequest({
+                    ...next[0],
+                    userId: currentUser.id,
+                  });
+                }
               }}
             />
           )}
@@ -1484,18 +1509,37 @@ export function App() {
               onUpdateCoupons={(next) => {
                 saveCoupons(next);
                 setCoupons(next);
+                if (isSupabaseConfigured) {
+                  void upsertCloudAdminConfig('coupons', next);
+                }
               }}
               onUpdateRequests={(next) => {
+                if (isSupabaseConfigured) {
+                  for (const oldItem of supportRequests) {
+                    const updated = next.find((n) => n.id === oldItem.id);
+                    if (!updated) {
+                      void syncCloudSupportRequestAction('delete', oldItem.id);
+                    } else if (updated.status !== oldItem.status) {
+                      void syncCloudSupportRequestAction('update', oldItem.id, updated.status);
+                    }
+                  }
+                }
                 saveSupportRequests(next);
                 setSupportRequests(next);
               }}
               onUpdateAnnouncements={(next) => {
                 saveSiteAnnouncements(next);
                 setSiteAnnouncements(next);
+                if (isSupabaseConfigured) {
+                  void upsertCloudAdminConfig('announcements', next);
+                }
               }}
               onUpdateSystemSettings={(next) => {
                 saveSystemSettings(next);
                 setSystemSettings(next);
+                if (isSupabaseConfigured) {
+                  void upsertCloudAdminConfig('system_settings', next);
+                }
               }}
             />
           )}

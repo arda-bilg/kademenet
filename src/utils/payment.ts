@@ -1,6 +1,6 @@
 import type { BillingCycle, PlanId } from '../types';
 
-export type PaymentProvider = 'iyzico' | 'paytr' | 'demo';
+export type PaymentProvider = 'iyzico' | 'paytr' | 'shopier' | 'demo';
 
 export interface CheckoutRequest {
   userId: string;
@@ -31,6 +31,7 @@ export function isLivePaymentConfigured(): boolean {
 
 export function getPaymentProviderLabel(): string {
   if (!isLivePaymentConfigured()) return 'Yerel / Demo Aktivasyon';
+  if (configuredProvider === 'shopier') return 'Shopier Güvenli Ödeme';
   return configuredProvider === 'paytr' ? 'PayTR Güvenli Ödeme' : 'iyzico Güvenli Ödeme';
 }
 
