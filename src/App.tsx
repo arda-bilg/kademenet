@@ -1417,7 +1417,62 @@ export function App() {
                   };
                 });
               }}
+              onAdminAddUser={async (input) => {
+                const email = input.email.trim().toLowerCase();
+                if (!email || !input.fullName.trim()) {
+                  return 'Ad Soyad ve E-posta zorunludur.';
+                }
+                if (store.users.some((u) => u.email.toLowerCase() === email)) {
+                  return 'Bu e-posta adresi ile zaten kayıtlı bir kullanıcı var.';
+                }
+                const pwHash = await hashPassword(input.password);
+                const pricePaid =
+                  input.planChoice === 'trial'
+                    ? 0
+                    : input.billingCycle === 'seasonal'
+                      ? input.planChoice === 'pro-kombo'
+                        ? 4308
+                        : input.planChoice === 'harp-plus'
+                          ? 2868
+                          : 1428
+                      : input.planChoice === 'pro-kombo'
+                        ? 449
+                        : input.planChoice === 'harp-plus'
+                          ? 299
+                          : 149;
+                const newUser: UserProfile = {
+                  ...buildNewUserProfile({
+                    examTrack: input.examTrack,
+                    fullName: input.fullName,
+                    email,
+                    passwordHash: pwHash,
+                    city: input.city,
+                    gender: input.gender,
+                    targetSchoolId:
+                      input.examTrack === 'kpss-ortaogretim'
+                        ? KPSS_TARGETS[0].id
+                        : MSU_SCHOOLS[0].id,
+                    includeStarterSchedule: true,
+                  }),
+                  subscription: {
+                    planId: input.planChoice === 'trial' ? 'starter' : input.planChoice,
+                    billingCycle: input.billingCycle,
+                    activatedAt: new Date().toISOString().slice(0, 10),
+                    pricePaid,
+                  },
+                };
+                setStore((prev) =>
+                  prev ? { ...prev, users: [...prev.users, newUser] } : prev
+                );
+                if (isSupabaseConfigured) {
+                  void upsertCloudProfile(newUser);
+                }
+                return null;
+              }}
               onAdminDeleteUser={(userId) => {
+                if (isSupabaseConfigured) {
+                  void deleteCloudProfile(userId);
+                }
                 setStore((prev) => {
                   if (!prev) return prev;
                   return {

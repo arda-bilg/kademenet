@@ -13,10 +13,11 @@ import {
   ShieldCheck,
   Tag,
   Trash2,
+  UserPlus,
   Users,
 } from 'lucide-react';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
-import type { BillingCycle, PlanId, UserProfile } from '../types';
+import type { BillingCycle, ExamTrack, Gender, PlanId, UserProfile } from '../types';
 import {
   type CouponItem,
   type SiteAnnouncement,
@@ -38,6 +39,16 @@ interface AdminViewProps {
     billingCycle: BillingCycle,
     pricePaid: number
   ) => void;
+  onAdminAddUser: (input: {
+    fullName: string;
+    email: string;
+    password: string;
+    examTrack: ExamTrack;
+    city: string;
+    gender: Gender;
+    planChoice: 'trial' | PlanId;
+    billingCycle: BillingCycle;
+  }) => Promise<string | null>;
   onAdminDeleteUser: (userId: string) => void;
   onUpdateCoupons: (next: CouponItem[]) => void;
   onUpdateRequests: (next: SupportRequestItem[]) => void;
@@ -54,6 +65,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
   announcements,
   systemSettings,
   onAdminUpdateUserPlan,
+  onAdminAddUser,
   onAdminDeleteUser,
   onUpdateCoupons,
   onUpdateRequests,
@@ -63,6 +75,19 @@ export const AdminView: React.FC<AdminViewProps> = ({
   const [tab, setTab] = useState<AdminTab>('overview');
   const [userSearch, setUserSearch] = useState('');
   const [trackFilter, setTrackFilter] = useState<'all' | 'msu' | 'kpss-ortaogretim'>('all');
+  const [showAddUser, setShowAddUser] = useState(false);
+  const [confirmDeleteUserId, setConfirmDeleteUserId] = useState<string | null>(null);
+  const [newUserForm, setNewUserForm] = useState({
+    fullName: '',
+    email: '',
+    password: '',
+    examTrack: 'msu' as ExamTrack,
+    city: 'Ankara',
+    gender: 'Erkek' as Gender,
+    planChoice: 'pro-kombo' as 'trial' | PlanId,
+    billingCycle: 'monthly' as BillingCycle,
+  });
+  const [addUserError, setAddUserError] = useState('');
 
   // Coupon form state
   const [couponCode, setCouponCode] = useState('');
@@ -379,7 +404,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
                 className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-9 pr-3 text-xs outline-none focus:border-slate-900"
               />
             </div>
-            <div className="flex gap-1.5 text-xs font-bold">
+            <div className="flex flex-wrap items-center gap-1.5 text-xs font-bold">
               {(
                 [
                   ['all', 'Tümü'],
@@ -400,8 +425,146 @@ export const AdminView: React.FC<AdminViewProps> = ({
                   {lbl}
                 </button>
               ))}
+              <button
+                type="button"
+                onClick={() => {
+                  setShowAddUser((v) => !v);
+                  setAddUserError('');
+                }}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#1C1B1A] px-3 py-1.5 text-white hover:bg-black"
+              >
+                <UserPlus className="h-3.5 w-3.5" />
+                {showAddUser ? 'Formu Kapat' : 'Yeni Kullanıcı Ekle'}
+              </button>
             </div>
           </div>
+
+          {showAddUser && (
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                setAddUserError('');
+                const err = await onAdminAddUser(newUserForm);
+                if (err) {
+                  setAddUserError(err);
+                  return;
+                }
+                flashNotice(`${newUserForm.fullName} sisteme eklendi.`);
+                setNewUserForm({
+                  fullName: '',
+                  email: '',
+                  password: '',
+                  examTrack: 'msu',
+                  city: 'Ankara',
+                  gender: 'Erkek',
+                  planChoice: 'pro-kombo',
+                  billingCycle: 'monthly',
+                });
+                setShowAddUser(false);
+              }}
+              className="animate-subtle-pop rounded-xl border border-slate-300 bg-slate-50/80 p-4 text-xs space-y-3"
+            >
+              <div className="font-display text-sm font-bold text-slate-900">
+                Yeni Kullanıcı Oluştur
+              </div>
+              {addUserError && (
+                <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 font-semibold text-rose-700">
+                  {addUserError}
+                </div>
+              )}
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                <input
+                  type="text"
+                  required
+                  value={newUserForm.fullName}
+                  onChange={(e) => setNewUserForm({ ...newUserForm, fullName: e.target.value })}
+                  placeholder="Ad Soyad"
+                  className="rounded-lg border border-slate-200 bg-white px-3 py-2 outline-none focus:border-slate-900"
+                />
+                <input
+                  type="email"
+                  required
+                  value={newUserForm.email}
+                  onChange={(e) => setNewUserForm({ ...newUserForm, email: e.target.value })}
+                  placeholder="E-posta adresi"
+                  className="rounded-lg border border-slate-200 bg-white px-3 py-2 outline-none focus:border-slate-900"
+                />
+                <input
+                  type="password"
+                  required
+                  minLength={6}
+                  value={newUserForm.password}
+                  onChange={(e) => setNewUserForm({ ...newUserForm, password: e.target.value })}
+                  placeholder="Şifre (en az 6 karakter)"
+                  className="rounded-lg border border-slate-200 bg-white px-3 py-2 outline-none focus:border-slate-900"
+                />
+                <input
+                  type="text"
+                  value={newUserForm.city}
+                  onChange={(e) => setNewUserForm({ ...newUserForm, city: e.target.value })}
+                  placeholder="Şehir"
+                  className="rounded-lg border border-slate-200 bg-white px-3 py-2 outline-none focus:border-slate-900"
+                />
+                <select
+                  value={newUserForm.examTrack}
+                  onChange={(e) =>
+                    setNewUserForm({ ...newUserForm, examTrack: e.target.value as ExamTrack })
+                  }
+                  className="rounded-lg border border-slate-200 bg-white px-3 py-2 font-semibold"
+                >
+                  <option value="msu">MSÜ Kulvarı</option>
+                  <option value="kpss-ortaogretim">KPSS Ortaöğretim (P94)</option>
+                </select>
+                <select
+                  value={newUserForm.gender}
+                  onChange={(e) =>
+                    setNewUserForm({ ...newUserForm, gender: e.target.value as Gender })
+                  }
+                  className="rounded-lg border border-slate-200 bg-white px-3 py-2 font-semibold"
+                >
+                  <option value="Erkek">Erkek</option>
+                  <option value="Kadin">Kadın</option>
+                </select>
+                <select
+                  value={newUserForm.planChoice}
+                  onChange={(e) =>
+                    setNewUserForm({
+                      ...newUserForm,
+                      planChoice: e.target.value as 'trial' | PlanId,
+                    })
+                  }
+                  className="rounded-lg border border-slate-200 bg-white px-3 py-2 font-semibold"
+                >
+                  <option value="trial">Ücretsiz Deneme (0 ₺)</option>
+                  <option value="starter">Başlangıç</option>
+                  <option value="harp-plus">Standart</option>
+                  <option value="pro-kombo">Tam Hazırlık Pro</option>
+                </select>
+                <select
+                  value={newUserForm.billingCycle}
+                  onChange={(e) =>
+                    setNewUserForm({
+                      ...newUserForm,
+                      billingCycle: e.target.value as BillingCycle,
+                    })
+                  }
+                  className="rounded-lg border border-slate-200 bg-white px-3 py-2 font-semibold"
+                >
+                  <option value="monthly">Aylık</option>
+                  <option value="seasonal">Yıllık</option>
+                </select>
+              </div>
+              <div className="flex justify-end">
+                <button
+                  type="submit"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 font-bold text-white hover:bg-blue-700"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  Kullanıcıyı Kaydet
+                </button>
+              </div>
+            </form>
+          )}
 
           <div className="space-y-2.5">
             {filteredUsers.map((u) => {
@@ -447,36 +610,96 @@ export const AdminView: React.FC<AdminViewProps> = ({
                           }
                           onChange={(e) => {
                             const val = e.target.value;
+                            const cycle = u.subscription?.billingCycle ?? 'monthly';
                             if (val === 'trial') {
                               onAdminUpdateUserPlan(u.id, 'starter', 'monthly', 0);
                               flashNotice(`${u.fullName} ücretsiz denemeye çekildi.`);
                             } else {
                               const pid = val as PlanId;
                               const price =
-                                pid === 'pro-kombo' ? 449 : pid === 'harp-plus' ? 299 : 149;
-                              onAdminUpdateUserPlan(u.id, pid, 'monthly', price);
+                                cycle === 'seasonal'
+                                  ? pid === 'pro-kombo'
+                                    ? 4308
+                                    : pid === 'harp-plus'
+                                      ? 2868
+                                      : 1428
+                                  : pid === 'pro-kombo'
+                                    ? 449
+                                    : pid === 'harp-plus'
+                                      ? 299
+                                      : 149;
+                              onAdminUpdateUserPlan(u.id, pid, cycle, price);
                               flashNotice(`${u.fullName} paketi güncellendi.`);
                             }
                           }}
                           className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800"
                         >
                           <option value="trial">Ücretsiz Deneme (0 ₺)</option>
-                          <option value="starter">Başlangıç (149 ₺)</option>
-                          <option value="harp-plus">Standart (299 ₺)</option>
-                          <option value="pro-kombo">Tam Hazırlık Pro (449 ₺)</option>
+                          <option value="starter">Başlangıç</option>
+                          <option value="harp-plus">Standart</option>
+                          <option value="pro-kombo">Tam Hazırlık Pro</option>
                         </select>
 
-                        <button
-                          type="button"
-                          onClick={() => {
-                            onAdminDeleteUser(u.id);
-                            flashNotice(`${u.fullName} üyeliği silindi.`);
-                          }}
-                          className="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 font-bold text-rose-700 hover:bg-rose-100"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                          Sil
-                        </button>
+                        {u.subscription && u.subscription.pricePaid > 0 && (
+                          <select
+                            aria-label={`${u.fullName} dönem seçimi`}
+                            value={u.subscription.billingCycle}
+                            onChange={(e) => {
+                              const cycle = e.target.value as BillingCycle;
+                              const pid = u.subscription!.planId;
+                              const price =
+                                cycle === 'seasonal'
+                                  ? pid === 'pro-kombo'
+                                    ? 4308
+                                    : pid === 'harp-plus'
+                                      ? 2868
+                                      : 1428
+                                  : pid === 'pro-kombo'
+                                    ? 449
+                                    : pid === 'harp-plus'
+                                      ? 299
+                                      : 149;
+                              onAdminUpdateUserPlan(u.id, pid, cycle, price);
+                              flashNotice(`${u.fullName} dönemi güncellendi.`);
+                            }}
+                            className="rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs font-semibold text-slate-700"
+                          >
+                            <option value="monthly">Aylık</option>
+                            <option value="seasonal">Yıllık</option>
+                          </select>
+                        )}
+
+                        {confirmDeleteUserId === u.id ? (
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                onAdminDeleteUser(u.id);
+                                setConfirmDeleteUserId(null);
+                                flashNotice(`${u.fullName} üyeliği silindi.`);
+                              }}
+                              className="rounded-lg bg-rose-600 px-2.5 py-1.5 font-bold text-white hover:bg-rose-700"
+                            >
+                              Onayla
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setConfirmDeleteUserId(null)}
+                              className="rounded-lg border border-slate-200 bg-white px-2 py-1.5 font-semibold text-slate-600"
+                            >
+                              İptal
+                            </button>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDeleteUserId(u.id)}
+                            className="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 font-bold text-rose-700 hover:bg-rose-100"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                            Sil
+                          </button>
+                        )}
                       </>
                     )}
                   </div>
