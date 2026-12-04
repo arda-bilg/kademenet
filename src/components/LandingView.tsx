@@ -1139,7 +1139,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                Dönemlik (%20 İndirim)
+                Yıllık Paket (12 Ay • 2 Ay Bedava)
               </button>
               <button
                 type="button"
@@ -1150,15 +1150,13 @@ export const LandingView: React.FC<LandingViewProps> = ({
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                Aylık
+                Aylık Ödeme
               </button>
             </div>
           </div>
 
           <div className="mt-8 grid gap-6 lg:grid-cols-3">
             {activePlans.map((plan, idx) => {
-              const price =
-                billingCycle === 'seasonal' ? plan.seasonalMonthlyEquivalent : plan.monthlyPrice;
               const isHighlighted = plan.highlighted;
 
               return (
@@ -1184,12 +1182,32 @@ export const LandingView: React.FC<LandingViewProps> = ({
                       )}
                     </div>
 
-                    <div className="mt-3 flex items-baseline gap-1">
-                      <span className="font-mono text-3xl font-extrabold tabular-nums text-slate-900">
-                        {price} ₺
-                      </span>
-                      <span className="text-xs text-slate-500">/ ay</span>
-                    </div>
+                    {billingCycle === 'monthly' ? (
+                      <div className="mt-3 flex items-baseline gap-1">
+                        <span className="font-mono text-3xl font-extrabold tabular-nums text-slate-900">
+                          {plan.monthlyPrice} ₺
+                        </span>
+                        <span className="text-xs text-slate-500">/ ay</span>
+                      </div>
+                    ) : (
+                      <div className="mt-3">
+                        <div className="flex flex-wrap items-baseline gap-2">
+                          <span className="font-mono text-3xl font-extrabold tabular-nums text-slate-900">
+                            {plan.seasonalPrice.toLocaleString('tr-TR')} ₺
+                          </span>
+                          <span className="text-xs font-semibold text-emerald-700">
+                            12 Ay (2 Ay Bedava)
+                          </span>
+                        </div>
+                        <div className="mt-1 text-[11px] text-slate-500">
+                          Aylık ortalama{' '}
+                          <strong className="font-mono">
+                            {plan.seasonalMonthlyEquivalent} ₺
+                          </strong>{' '}
+                          (Normalde {plan.monthlyPrice} ₺/ay)
+                        </div>
+                      </div>
+                    )}
                     <p className="mt-1.5 text-xs text-slate-500">{plan.tagline}</p>
 
                     <ul className="mt-5 space-y-2 border-t border-slate-100 pt-4 text-xs">
