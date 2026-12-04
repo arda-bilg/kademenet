@@ -191,12 +191,14 @@ export const NetTrendChart: React.FC<NetTrendChartProps> = ({
 
           {points.length > 1 && (
             <path
+              key={`line-${selectedSeries}-${points.length}`}
               d={pathD}
               fill="none"
               stroke={meta.color}
               strokeWidth="2.8"
               strokeLinecap="round"
               strokeLinejoin="round"
+              className="animate-draw-line"
             />
           )}
 

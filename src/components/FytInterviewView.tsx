@@ -8,6 +8,8 @@ import {
   EyeOff,
   FileCheck2,
   Plus,
+  Ruler,
+  Scale,
   ShieldCheck,
 } from 'lucide-react';
 import {
@@ -40,6 +42,24 @@ export const FytInterviewView: React.FC<FytInterviewViewProps> = ({
   const [kosuSeconds, setKosuSeconds] = useState(latest.kosuSeconds);
   const [savedNotice, setSavedNotice] = useState(false);
   const [revealedCards, setRevealedCards] = useState<Record<string, boolean>>({});
+
+  const [heightCm, setHeightCm] = useState(user.gender === 'Erkek' ? 176 : 166);
+  const [weightKg, setWeightKg] = useState(user.gender === 'Erkek' ? 72 : 58);
+
+  const heightM = heightCm / 100;
+  const bmi = heightM > 0 ? weightKg / (heightM * heightM) : 0;
+  const minHeightCm = user.gender === 'Erkek' ? 165 : 160;
+  const heightOk = heightCm >= minHeightCm;
+  const minIdealKg = Math.round(19 * heightM * heightM);
+  const maxIdealKg = Math.round(26 * heightM * heightM);
+  const bmiStatus: 'uygun' | 'sinirda' | 'disi' = !heightOk
+    ? 'disi'
+    : bmi >= 19 && bmi <= 26
+      ? 'uygun'
+      : (bmi >= 18 && bmi < 19) || (bmi > 26 && bmi <= 27.5)
+        ? 'sinirda'
+        : 'disi';
+  const bmiMarkerPct = Math.max(2, Math.min(98, ((bmi - 15) / 20) * 100));
 
   const evalNow = calcFytScore({ mekik, sinav, kosuSeconds }, user.gender);
 
@@ -286,6 +306,121 @@ export const FytInterviewView: React.FC<FytInterviewViewProps> = ({
           </div>
         </div>
       </div>
+
+      {/* Boy–Kilo & VKİ Ön Sağlık Uygunluk Hesaplayıcı */}
+      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div className="flex items-center gap-2">
+              <Scale className="h-5 w-5 text-blue-600" />
+              <h3 className="font-display text-base font-bold text-slate-900">
+                MSB Boy–Kilo &amp; Vücut Kitle İndeksi (VKİ) Ön Kontrolü
+              </h3>
+            </div>
+            <p className="mt-1 text-xs text-slate-500">
+              Boy ve kilonu girerek ön sağlık boy alt sınırını ({minHeightCm} cm) ve ideal askerî VKİ bandını (19.0–26.0) kontrol et.
+            </p>
+          </div>
+          <span
+            className={`rounded-full px-3 py-1 text-xs font-bold ${
+              bmiStatus === 'uygun'
+                ? 'bg-emerald-100 text-emerald-700'
+                : bmiStatus === 'sinirda'
+                  ? 'bg-amber-100 text-amber-800'
+                  : 'bg-rose-100 text-rose-700'
+            }`}
+          >
+            {bmiStatus === 'uygun'
+              ? 'Ön Sağlık Bandına Uygun'
+              : bmiStatus === 'sinirda'
+                ? 'Sınırda — Dikkat'
+                : 'Sınır Dışı'}
+          </span>
+        </div>
+
+        <div className="mt-4 grid gap-4 md:grid-cols-3">
+          <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+            <div className="flex items-center justify-between text-xs font-semibold text-slate-700">
+              <span className="inline-flex items-center gap-1.5">
+                <Ruler className="h-3.5 w-3.5 text-blue-600" />
+                Boy (cm)
+              </span>
+              <span className="font-mono text-sm font-bold text-slate-900">
+                {heightCm} cm
+              </span>
+            </div>
+            <input
+              type="range"
+              min={145}
+              max={210}
+              value={heightCm}
+              onChange={(e) => setHeightCm(Number(e.target.value))}
+              className="mt-3 w-full accent-blue-600"
+            />
+            <div className="mt-1.5 flex justify-between text-[11px] text-slate-500">
+              <span>Alt sınır: {minHeightCm} cm</span>
+              <span className={heightOk ? 'font-bold text-emerald-700' : 'font-bold text-rose-600'}>
+                {heightOk ? 'Boy Uygun ✓' : 'Alt Sınırın Altında'}
+              </span>
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+            <div className="flex items-center justify-between text-xs font-semibold text-slate-700">
+              <span className="inline-flex items-center gap-1.5">
+                <Scale className="h-3.5 w-3.5 text-blue-600" />
+                Kilo (kg)
+              </span>
+              <span className="font-mono text-sm font-bold text-slate-900">
+                {weightKg} kg
+              </span>
+            </div>
+            <input
+              type="range"
+              min={42}
+              max={125}
+              value={weightKg}
+              onChange={(e) => setWeightKg(Number(e.target.value))}
+              className="mt-3 w-full accent-blue-600"
+            />
+            <div className="mt-1.5 flex justify-between text-[11px] text-slate-500">
+              <span>Boyuna göre ideal:</span>
+              <span className="font-mono font-bold text-slate-800">
+                {minIdealKg}–{maxIdealKg} kg
+              </span>
+            </div>
+          </div>
+
+          <div className="flex flex-col justify-between rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+            <div className="flex items-baseline justify-between">
+              <span className="text-xs font-semibold text-slate-600">
+                Vücut Kitle İndeksi (VKİ)
+              </span>
+              <span className="font-mono text-2xl font-extrabold text-slate-900">
+                {bmi.toFixed(1)}
+              </span>
+            </div>
+            <div className="mt-3">
+              <div className="relative h-2.5 w-full overflow-hidden rounded-full bg-slate-200">
+                <div
+                  className="absolute top-0 bottom-0 bg-emerald-400/80"
+                  style={{ left: '20%', width: '35%' }}
+                />
+                <div
+                  className="absolute top-0 bottom-0 w-1.5 -translate-x-1/2 rounded-full bg-slate-900 transition-all duration-200"
+                  style={{ left: `${bmiMarkerPct}%` }}
+                />
+              </div>
+              <div className="mt-1 flex justify-between font-mono text-[10px] text-slate-400">
+                <span>15</span>
+                <span>19 (Alt)</span>
+                <span>26 (Üst)</span>
+                <span>35</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
 
       {/* Sözlü Mülakat Flashcards */}
       <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">

@@ -289,8 +289,8 @@ export const TargetsView: React.FC<TargetsViewProps> = ({
                   </div>
                   <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200">
                     <div
-                      className={`h-full rounded-full transition-all ${
-                        gap >= 0 ? 'bg-emerald-500' : 'bg-slate-1000'
+                      className={`animate-bar-fill h-full rounded-full transition-all ${
+                        gap >= 0 ? 'bg-emerald-500' : 'bg-blue-600'
                       }`}
                       style={{ width: `${progress}%` }}
                     />

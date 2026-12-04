@@ -928,7 +928,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                   )}
 
                   {submitted && (
-                    <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-5">
+                    <div className="animate-subtle-pop flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-5">
                       <div className="flex flex-wrap items-center gap-6">
                         <div>
                           <div className="text-xs font-semibold text-emerald-800">
@@ -1052,7 +1052,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                         onClick={() =>
                           setAnswers((prev) => ({ ...prev, [q.id]: oIdx }))
                         }
-                        className={`flex items-center justify-between rounded-xl border px-4 py-3 text-left text-xs transition sm:text-sm ${style}`}
+                        className={`flex items-center justify-between rounded-xl border px-4 py-3 text-left text-xs transition active:scale-[0.985] sm:text-sm ${style}`}
                       >
                         <div className="flex items-start gap-2.5">
                           <span className="font-mono font-bold">
