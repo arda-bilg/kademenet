@@ -161,6 +161,14 @@ const FAQS = [
     a: 'MSÜ kulvarına özel 2. aşama modülünde 400m koşu, 1 dakika mekik ve şınav performansınıza göre FYT puanınızı hesaplayabilir; sözlü mülakat komisyon soruları ve evrak kontrol listesini takip edebilirsiniz.',
   },
   {
+    q: 'MSÜ Boy–Kilo sınırı ve Vücut Kitle İndeksi (VKİ) nasıl kontrol edilir?',
+    a: 'FYT & Mülakat sekmesindeki MSB Boy–Kilo ön kontrol aracına boy (cm) ve kilonuzu (kg) girerek erkek/kadın alt sınırını ve ideal askerî VKİ aralığını (19.0–26.0) anlık görebilirsiniz.',
+  },
+  {
+    q: 'MSÜ puan hesaplama ve KPSS P94 puan hesaplama nasıl çalışır?',
+    a: 'Deneme & Puan ekranında veya Soru Çözüm Odası’ndaki ders bazlı canlı optik formda doğru/yanlışlarınız 4 yanlış 1 doğru kuralıyla nete çevrilir; MSÜ’de SAY/EA/SÖZ/GN, KPSS Ortaöğretim’de ise P94 puanınız otomatik hesaplanıp hedef okul veya kadro taban puanıyla karşılaştırılır.',
+  },
+  {
     q: 'kademeNET resmî bir kurum (ÖSYM / MSB) uygulaması mı?',
     a: 'Hayır. kademeNET, sınava hazırlanan adayların netlerini, konu eksiklerini ve hedef puanlarını sistemli takip edebilmesi için geliştirilmiş bağımsız bir bireysel hazırlık ve analiz platformudur.',
   },
