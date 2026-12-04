@@ -27,10 +27,13 @@ create index if not exists idx_questions_lookup
 alter table public.questions enable row level security;
 
 drop policy if exists "Anyone can read questions" on public.questions;
-create policy "Anyone can read questions"
+drop policy if exists "Authenticated users can read questions" on public.questions;
+create policy "Authenticated users can read questions"
   on public.questions
   for select
-  using (true);
+  to authenticated
+  using (auth.uid() is not null);
 
-grant select on public.questions to anon, authenticated;
+revoke all on public.questions from anon;
+grant select on public.questions to authenticated;
 grant all on public.questions to service_role;

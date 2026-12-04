@@ -34,3 +34,53 @@ create policy "Users can delete own profile"
   on public.msu_profiles
   for delete
   using (auth.uid() = id);
+
+-- Güvenlik: İstemci tarafından abonelik/paket manipülasyonunu engeller.
+-- Yalnızca sunucu (service_role / ödeme webhook'u) ücretli paket tanımlayabilir.
+create or replace function public.guard_msu_profile_subscription()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if auth.role() = 'service_role' then
+    return new;
+  end if;
+
+  if tg_op = 'INSERT' then
+    if (new.profile->'subscription') is not null then
+      new.profile := jsonb_set(
+        new.profile,
+        '{subscription}',
+        jsonb_build_object(
+          'planId', 'starter',
+          'billingCycle', 'monthly',
+          'activatedAt', to_char(now(), 'YYYY-MM-DD'),
+          'pricePaid', 0
+        ),
+        true
+      );
+    end if;
+    return new;
+  end if;
+
+  if tg_op = 'UPDATE' then
+    new.profile := jsonb_set(
+      new.profile,
+      '{subscription}',
+      coalesce(old.profile->'subscription', 'null'::jsonb),
+      true
+    );
+    return new;
+  end if;
+
+  return new;
+end;
+$$;
+
+drop trigger if exists trg_guard_msu_profile_subscription on public.msu_profiles;
+create trigger trg_guard_msu_profile_subscription
+  before insert or update on public.msu_profiles
+  for each row
+  execute function public.guard_msu_profile_subscription();
