@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+﻿import React, { useState } from 'react';
 import type { MockExam } from '../types';
 import { calcExamNets, getSortedExams } from '../utils/scoring';
 
@@ -26,24 +26,6 @@ export const NetTrendChart: React.FC<NetTrendChartProps> = ({
 }) => {
   const [selectedSeries, setSelectedSeries] = useState<SeriesKey>('toplam');
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
-  const [inView, setInView] = useState(false);
-  const svgWrapRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    const el = svgWrapRef.current;
-    if (!el) return;
-    const obs = new IntersectionObserver(
-      (entries) => {
-        if (entries[0]?.isIntersecting) {
-          setInView(true);
-          obs.disconnect();
-        }
-      },
-      { threshold: 0.2 }
-    );
-    obs.observe(el);
-    return () => obs.disconnect();
-  }, []);
 
   const sorted = getSortedExams(exams);
   const meta = SERIES_META[selectedSeries];
@@ -144,7 +126,7 @@ export const NetTrendChart: React.FC<NetTrendChartProps> = ({
         </div>
       </div>
 
-      <div ref={svgWrapRef} className="relative w-full overflow-hidden">
+      <div className="relative w-full overflow-hidden">
         <svg
           viewBox={`0 0 ${W} ${H}`}
           className="h-auto w-full select-none"
@@ -205,26 +187,16 @@ export const NetTrendChart: React.FC<NetTrendChartProps> = ({
             </g>
           )}
 
-          {points.length > 1 && inView && (
-            <path
-              key={`area-${selectedSeries}-${points.length}`}
-              d={areaD}
-              fill="url(#netAreaGrad)"
-              className="animate-area-fade"
-            />
-          )}
+          {points.length > 1 && <path d={areaD} fill="url(#netAreaGrad)" />}
 
-          {points.length > 1 && inView && (
+          {points.length > 1 && (
             <path
-              key={`line-${selectedSeries}-${points.length}`}
               d={pathD}
-              pathLength={100}
               fill="none"
               stroke={meta.color}
               strokeWidth="2.8"
               strokeLinecap="round"
               strokeLinejoin="round"
-              className="animate-draw-line"
             />
           )}
 
