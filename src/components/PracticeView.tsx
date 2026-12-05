@@ -553,7 +553,6 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                     isKpss && cat === 'Sosyal'
                       ? 'Genel Kültür (Tarih/Coğ/Vat)'
                       : cat;
-                  const count = wrongBank.filter((w) => w.subject === cat).length;
                   return (
                     <button
                       key={cat}
@@ -569,7 +568,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                           : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
                       }`}
                     >
-                      {label} ({count})
+                      {label}
                     </button>
                   );
                 })}
