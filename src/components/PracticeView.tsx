@@ -1040,7 +1040,9 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
               >
                 <QuestionScratchpad
                   questionId={q.id}
-                  questionLabel={`${safeIdx + 1}. Soru`}
+                  questionLabel={`${safeIdx + 1}. Soru • ${q.subject}${
+                    q.topic && q.topic !== q.subject ? ` — ${q.topic}` : ''
+                  }`}
                   savedOverlayData={overlayDrawings[q.id]}
                   savedPadData={padDrawings[q.id]}
                   onSaveOverlay={(id, dataUrl) =>
@@ -1061,7 +1063,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                   )}
 
                 <p className="whitespace-pre-line text-sm leading-relaxed text-slate-800 sm:text-base">
-                  {q.stem}
+                  {q.stem.replace(/^\s*\[(?:MSÜ|KPSS)[^\]]*\]\s*/i, '')}
                 </p>
 
                 <div className="mt-5 grid gap-2.5">

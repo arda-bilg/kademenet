@@ -192,7 +192,6 @@ function buildUniqueMath(
   testNum: number,
   qIdx: number
 ): PracticeQuestionItem {
-  const trackTag = track === 'kpss-ortaogretim' ? 'KPSS' : 'MSÜ';
   const uid = (testNum - 1) * 40 + qIdx + (track === 'kpss-ortaogretim' ? 7000 : 0);
   const id = `${track}-${isDeneme ? 'den' : topicId}-t${testNum}-m${qIdx + 1}`;
 
@@ -213,7 +212,7 @@ function buildUniqueMath(
       );
       return {
         id, track, category: 'Matematik', testNumber: testNum, subject: 'Matematik', topic: topicTitle, difficulty: 'Orta',
-        stem: `[${trackTag} • K${testNum}.${qIdx + 1}] Bir denklemde 2(x - ${a}) + 3(x + ${b}) = ${c} eşitliği sağlanmaktadır. Buna göre (x + ${a}) değeri kaçtır?`,
+        stem: `Bir denklemde 2(x - ${a}) + 3(x + ${b}) = ${c} eşitliği sağlanmaktadır. Buna göre (x + ${a}) değeri kaçtır?`,
         options,
         correctIndex,
         explanation: `5x + ${3 * b - 2 * a} = ${c} → x = ${x}. İstenen değer x + ${a} = ${x + a}.`,
@@ -234,7 +233,7 @@ function buildUniqueMath(
       );
       return {
         id, track, category: 'Matematik', testNumber: testNum, subject: 'Matematik', topic: topicTitle, difficulty: track === 'msu' ? 'MSÜ Provası' : 'Orta',
-        stem: `[${trackTag} • K${testNum}.${qIdx + 1}] Bir satıcı, maliyet fiyatının %${markup} fazlasına etiketlediği bir ürüne satış fiyatı üzerinden %${disc} indirim uyguluyor. Bu satıştan elde edilen kâr-zarar durumu nedir?`,
+        stem: `Bir satıcı, maliyet fiyatının %${markup} fazlasına etiketlediği bir ürüne satış fiyatı üzerinden %${disc} indirim uyguluyor. Bu satıştan elde edilen kâr-zarar durumu nedir?`,
         options,
         correctIndex,
         explanation: `Maliyet 100 TL olsun: Etiket ${100 + markup} TL, %${disc} indirimli satış ${netFactor} TL → ${label}.`,
@@ -251,7 +250,7 @@ function buildUniqueMath(
       const { options, correctIndex } = makeOptions(`${catchHours} saat`, [`${catchHours - 1} saat`, `${catchHours + 1} saat`, `${catchHours + 2} saat`, `${headStartHours} saat`], uid);
       return {
         id, track, category: 'Matematik', testNumber: testNum, subject: 'Matematik', topic: topicTitle, difficulty: track === 'msu' ? 'MSÜ Provası' : 'Orta',
-        stem: `[${trackTag} • K${testNum}.${qIdx + 1}] A kentinden saatte ${vSlow} km hızla hareket eden bir araçtan ${headStartHours} saat sonra, aynı yönde saatte ${vFast} km hızla ikinci bir araç yola çıkıyor. İkinci araç ilk araca kaç saat sonra yetişir?`,
+        stem: `A kentinden saatte ${vSlow} km hızla hareket eden bir araçtan ${headStartHours} saat sonra, aynı yönde saatte ${vFast} km hızla ikinci bir araç yola çıkıyor. İkinci araç ilk araca kaç saat sonra yetişir?`,
         options, correctIndex, explanation: `Aradaki fark = ${vSlow} × ${headStartHours} = ${gap} km. Hız farkı = ${vFast - vSlow} km/sa → ${gap} / ${vFast - vSlow} = ${catchHours} saat.`,
       };
     }
@@ -265,7 +264,7 @@ function buildUniqueMath(
       const { options, correctIndex } = makeOptions(String(parent), [String(parent - 4), String(parent - 2), String(parent + 3), String(child)], uid);
       return {
         id, track, category: 'Matematik', testNumber: testNum, subject: 'Matematik', topic: topicTitle, difficulty: 'Orta',
-        stem: `[${trackTag} • K${testNum}.${qIdx + 1}] 4 yıl önce annenin yaşı çocuğunun yaşının 2,5 katıydı. Bugün ikisinin yaşları toplamı ${sumNow} olduğuna göre anne bugün kaç yaşındadır?`,
+        stem: `4 yıl önce annenin yaşı çocuğunun yaşının 2,5 katıydı. Bugün ikisinin yaşları toplamı ${sumNow} olduğuna göre anne bugün kaç yaşındadır?`,
         options, correctIndex, explanation: `4 yıl önce toplam = ${sumNow - 8} = 7k → k = ${k}. Anne bugün 5(${k}) + 4 = ${parent} yaşındadır.`,
       };
     }
@@ -277,7 +276,7 @@ function buildUniqueMath(
       const { options, correctIndex } = makeOptions(String(n), [String(n - 1), String(n + 1), String(n + 2), String(n + 3)], uid);
       return {
         id, track, category: 'Matematik', testNumber: testNum, subject: 'Matematik', topic: topicTitle, difficulty: 'Orta',
-        stem: `[${trackTag} • K${testNum}.${qIdx + 1}] 2^(x+2) + 2^x = ${rhs} denklemini sağlayan x tam sayısı kaçtır?`,
+        stem: `2^(x+2) + 2^x = ${rhs} denklemini sağlayan x tam sayısı kaçtır?`,
         options, correctIndex, explanation: `2^x(4 + 1) = 5 · 2^${n} → 2^x = 2^${n} → x = ${n}.`,
       };
     }
@@ -291,7 +290,7 @@ function buildUniqueMath(
     const { options, correctIndex } = makeOptions(String(sumDigits), [String(sumDigits - 2), String(sumDigits - 1), String(sumDigits + 2), String(diff)], uid);
     return {
       id, track, category: 'Matematik', testNumber: testNum, subject: 'Matematik', topic: topicTitle, difficulty: 'Orta',
-      stem: `[${trackTag} • K${testNum}.${qIdx + 1}] İki basamaklı AB doğal sayısının rakamları yer değiştirildiğinde sayı ${abVal - baVal} azalmaktadır. Bu koşulu sağlayan en küçük AB sayısı için ${item} içindeki A+B toplamı kaçtır?`,
+      stem: `İki basamaklı AB doğal sayısının rakamları yer değiştirildiğinde sayı ${abVal - baVal} azalmaktadır. Bu koşulu sağlayan en küçük AB sayısı için ${item} içindeki A+B toplamı kaçtır?`,
       options, correctIndex, explanation: `9(A - B) = ${abVal - baVal} → A - B = ${diff}. En küçük AB = ${abMin} → A+B = ${sumDigits}.`,
     };
   }
@@ -308,7 +307,7 @@ function buildUniqueMath(
     const { options, correctIndex } = makeOptions(`${togetherDays} gün`, [`${togetherDays - 1} gün`, `${togetherDays + 1} gün`, `${togetherDays + 2} gün`, `${alone} gün`], uid);
     return {
       id, track, category: 'Deneme', testNumber: testNum, subject: 'Matematik', topic: 'İşçi Problemleri', difficulty: 'Orta',
-      stem: `[${trackTag} D${testNum} • M${qIdx + 1}] Bir işi Ahmet tek başına ${a} günde, Mehmet ise ${b} günde bitirebilmektedir. Ahmet ${alone} gün tek başına çalıştıktan sonra Mehmet de katılıyor. Kalan işi ikisi birlikte kaç günde bitirirler?`,
+      stem: `Bir işi Ahmet tek başına ${a} günde, Mehmet ise ${b} günde bitirebilmektedir. Ahmet ${alone} gün tek başına çalıştıktan sonra Mehmet de katılıyor. Kalan işi ikisi birlikte kaç günde bitirirler?`,
       options, correctIndex, explanation: `Ahmet ${alone}/${a} iş yaptı; kalan ${rem.toFixed(2)} işi birlikte (1/${a} + 1/${b}) hızla ${togetherDays} günde bitirirler.`,
     };
   }
@@ -322,7 +321,7 @@ function buildUniqueMath(
     const { options, correctIndex } = makeOptions(`%${finalPct}`, [`%${finalPct - 5}`, `%${finalPct + 5}`, `%${p1 + 5}`, `%${p2}`], uid);
     return {
       id, track, category: 'Deneme', testNumber: testNum, subject: 'Matematik', topic: 'Karışım Problemleri', difficulty: 'Orta',
-      stem: `[${trackTag} D${testNum} • M${qIdx + 1}] Tuz oranı %${p1} olan ${w1} g tuzlu su ile tuz oranı %${p2} olan ${w2} g tuzlu su karıştırılırsa yeni karışımın tuz oranı yüzde kaç olur?`,
+      stem: `Tuz oranı %${p1} olan ${w1} g tuzlu su ile tuz oranı %${p2} olan ${w2} g tuzlu su karıştırılırsa yeni karışımın tuz oranı yüzde kaç olur?`,
       options, correctIndex, explanation: `Eşit kütleler karıştırıldığında ortalama alınır: (%${p1} + %${p2}) / 2 = %${finalPct}.`,
     };
   }
@@ -336,7 +335,7 @@ function buildUniqueMath(
     const { options, correctIndex } = makeOptions(`${area} cm²`, [`${area - 12} cm²`, `${area + 12} cm²`, `${area + 24} cm²`, `${perim * 2} cm²`], uid);
     return {
       id, track, category: 'Deneme', testNumber: testNum, subject: 'Matematik', topic: 'Geometri - Alan', difficulty: 'Orta',
-      stem: `[${trackTag} D${testNum} • M${qIdx + 1}] Kısa kenarının uzun kenarına oranı 3/4 olan bir dikdörtgenin çevresi ${perim} cm olduğuna göre alanı kaç cm²’dir?`,
+      stem: `Kısa kenarının uzun kenarına oranı 3/4 olan bir dikdörtgenin çevresi ${perim} cm olduğuna göre alanı kaç cm²’dir?`,
       options, correctIndex, explanation: `2(3k + 4k) = 14k = ${perim} → k = ${k}. Alan = ${shortS} × ${longS} = ${area} cm².`,
     };
   }
@@ -348,7 +347,7 @@ function buildUniqueMath(
     const { options, correctIndex } = makeOptions(String(total), [String(total - 3), String(total + 2), String(total + both), String(onlyA + onlyB)], uid);
     return {
       id, track, category: 'Deneme', testNumber: testNum, subject: 'Matematik', topic: 'Kümeler', difficulty: 'Orta',
-      stem: `[${trackTag} D${testNum} • M${qIdx + 1}] Bir grupta satranç oynayan ${onlyA + both}, dama oynayan ${onlyB + both} kişi vardır. Her iki oyunu da oynayan ${both} kişi olduğuna göre en az bir oyun oynayan kaç kişidir?`,
+      stem: `Bir grupta satranç oynayan ${onlyA + both}, dama oynayan ${onlyB + both} kişi vardır. Her iki oyunu da oynayan ${both} kişi olduğuna göre en az bir oyun oynayan kaç kişidir?`,
       options, correctIndex, explanation: `${onlyA + both} + ${onlyB + both} - ${both} = ${total}.`,
     };
   }
@@ -359,7 +358,7 @@ function buildUniqueMath(
     const { options, correctIndex } = makeOptions(String(avg), [String(avg - 5), String(avg - 2), String(avg + 4), String(avg + 8)], uid);
     return {
       id, track, category: 'Deneme', testNumber: testNum, subject: 'Matematik', topic: 'Ortalama Problemleri', difficulty: 'Temel',
-      stem: `[${trackTag} D${testNum} • M${qIdx + 1}] Beş gün boyunca toplam ${total5} soru çözen bir öğrencinin günlük soru ortalaması kaçtır?`,
+      stem: `Beş gün boyunca toplam ${total5} soru çözen bir öğrencinin günlük soru ortalaması kaçtır?`,
       options, correctIndex, explanation: `${total5} / 5 = ${avg} soru.`,
     };
   }
@@ -371,7 +370,7 @@ function buildUniqueMath(
     const { options, correctIndex } = makeOptions(`${sell} TL`, [`${sell - 20} TL`, `${sell - 10} TL`, `${sell + 15} TL`, `${sell + 30} TL`], uid);
     return {
       id, track, category: 'Deneme', testNumber: testNum, subject: 'Matematik', topic: 'Kâr-Zarar', difficulty: 'Orta',
-      stem: `[${trackTag} D${testNum} • M${qIdx + 1}] Maliyeti ${cost} TL olan bir ürün %${profitPct} kârla kaç TL’ye satılır?`,
+      stem: `Maliyeti ${cost} TL olan bir ürün %${profitPct} kârla kaç TL’ye satılır?`,
       options, correctIndex, explanation: `${cost} + (${cost} × %${profitPct}) = ${sell} TL.`,
     };
   }
@@ -384,7 +383,7 @@ function buildUniqueMath(
     const { options, correctIndex } = makeOptions(String(rem), [String(0), String(1), String(rem + 1), String(div - 1)], uid);
     return {
       id, track, category: 'Deneme', testNumber: testNum, subject: 'Matematik', topic: 'Bölme-Bölünebilme', difficulty: 'Temel',
-      stem: `[${trackTag} D${testNum} • M${qIdx + 1}] ${num} sayısının ${div} ile bölümünden elde edilen kalan kaçtır?`,
+      stem: `${num} sayısının ${div} ile bölümünden elde edilen kalan kaçtır?`,
       options, correctIndex, explanation: `${num} = ${div} × ${quot} + ${rem} olduğundan kalan ${rem} olur.`,
     };
   }
@@ -397,7 +396,7 @@ function buildUniqueMath(
     const { options, correctIndex } = makeOptions(String(x), [String(y), String(x - 1), String(x + 2), String(sum)], uid);
     return {
       id, track, category: 'Deneme', testNumber: testNum, subject: 'Matematik', topic: 'Denklem Sistemleri', difficulty: 'Orta',
-      stem: `[${trackTag} D${testNum} • M${qIdx + 1}] Toplamları ${sum}, farkları ${diff} olan iki sayıdan büyük olanı kaçtır?`,
+      stem: `Toplamları ${sum}, farkları ${diff} olan iki sayıdan büyük olanı kaçtır?`,
       options, correctIndex, explanation: `2x = ${sum + diff} → x = ${x}.`,
     };
   }
@@ -409,7 +408,7 @@ function buildUniqueMath(
     const { options, correctIndex } = makeOptions(`${a3}°`, [`${a3 - 5}°`, `${a3 + 5}°`, `${a3 + 10}°`, `${180 - a1}°`], uid);
     return {
       id, track, category: 'Deneme', testNumber: testNum, subject: 'Matematik', topic: 'Geometri - Üçgende Açılar', difficulty: 'Temel',
-      stem: `[${trackTag} D${testNum} • M${qIdx + 1}] İki iç açısının ölçüsü ${a1}° ve ${a2}° olan bir üçgenin üçüncü iç açısı kaç derecedir?`,
+      stem: `İki iç açısının ölçüsü ${a1}° ve ${a2}° olan bir üçgenin üçüncü iç açısı kaç derecedir?`,
       options, correctIndex, explanation: `180° - (${a1}° + ${a2}°) = ${a3}°.`,
     };
   }
@@ -420,7 +419,7 @@ function buildUniqueMath(
   const { options, correctIndex } = makeOptions(`${red}/${totalBalls}`, [`${blue}/${totalBalls}`, `1/${totalBalls}`, `${red}/${totalBalls + 2}`, `1/2`], uid);
   return {
     id, track, category: 'Deneme', testNumber: testNum, subject: 'Matematik', topic: 'Olasılık', difficulty: 'Orta',
-    stem: `[${trackTag} D${testNum} • M${qIdx + 1}] Bir torbada ${red} kırmızı ve ${blue} mavi bilye vardır. Rastgele çekilen bir bilyenin kırmızı olma olasılığı nedir?`,
+    stem: `Bir torbada ${red} kırmızı ve ${blue} mavi bilye vardır. Rastgele çekilen bir bilyenin kırmızı olma olasılığı nedir?`,
     options, correctIndex, explanation: `Toplam ${totalBalls} bilyeden ${red} tanesi kırmızı olduğundan olasılık ${red}/${totalBalls}.`,
   };
 }
@@ -503,10 +502,8 @@ function buildUniqueVerbal(
   testNum: number,
   qIdx: number
 ): PracticeQuestionItem {
-  const trackTag = track === 'kpss-ortaogretim' ? 'KPSS' : 'MSÜ';
   const uid = (testNum - 1) * 60 + qIdx + (track === 'kpss-ortaogretim' ? 15000 : 0) + (isDeneme ? 50000 : 0);
   const id = `${track}-${topicId}-t${testNum}-v${qIdx + 1}`;
-  const topicTag = isDeneme ? `D${testNum}` : `${topicId.toUpperCase()}•T${testNum}`;
 
   if (category === 'Türkçe' || (isDeneme && topicId === 'den-tr')) {
     const n1 = NAMES_POOL[uid % NAMES_POOL.length];
@@ -528,7 +525,7 @@ function buildUniqueVerbal(
         const { options, correctIndex } = makeOptions(wrong, distractors, uid);
         return {
           id, track, category: 'Deneme', testNumber: testNum, subject: 'Türkçe', topic: 'Yazım Kuralları (ÖSYM)', difficulty: 'Orta',
-          stem: `[${trackTag} ${topicTag}.${qIdx + 1}] ${n1}, ${place} ${obj} incelerken uzun bir değerlendirme kaleme aldı. Ancak yazısında '${wrong}' ifadesini kullanırken TDK kuralını gözden kaçırdı. Bu metindeki yazım yanlışı hangi ifadede yapılmıştır?`,
+          stem: `${n1}, ${place} ${obj} incelerken uzun bir değerlendirme kaleme aldı. Ancak yazısında '${wrong}' ifadesini kullanırken TDK kuralını gözden kaçırdı. Bu metindeki yazım yanlışı hangi ifadede yapılmıştır?`,
           options, correctIndex, explanation: `Ses düşmesi/türemesi kuralına göre doğru yazım "${corr}" olmalıdır.`,
         };
       }
@@ -545,7 +542,7 @@ function buildUniqueVerbal(
         );
         return {
           id, track, category: 'Deneme', testNumber: testNum, subject: 'Türkçe', topic: 'Cümlenin Ögeleri', difficulty: 'Orta',
-          stem: `[${trackTag} ${topicTag}.${qIdx + 1}] "${n1}, ${place} elindeki ${obj} özenle düzenledi." cümlesinin öge dizilişi aşağıdakilerden hangisidir? (Özne, yer tamlayıcısı, nesne ve yüklemi sırayla belirleyiniz.)`,
+          stem: `"${n1}, ${place} elindeki ${obj} özenle düzenledi." cümlesinin öge dizilişi aşağıdakilerden hangisidir? (Özne, yer tamlayıcısı, nesne ve yüklemi sırayla belirleyiniz.)`,
           options, correctIndex, explanation: `Kim? ${n1} (Özne) • Nerede? ${place} (Dolaylı Tümleç) • Neyi? elindeki ${obj} (Belirtili Nesne) • Ne yaptı? düzenledi (Yüklem).`,
         };
       }
@@ -561,7 +558,7 @@ function buildUniqueVerbal(
       );
       return {
         id, track, category: 'Deneme', testNumber: testNum, subject: 'Türkçe', topic: 'Paragraf Yorumu', difficulty: 'Orta',
-        stem: `[${trackTag} ${topicTag}.${qIdx + 1}] ${n1}, ${place} yaptığı sınav hazırlığında yalnızca ezbere dayalı yöntemlerin kısa sürede unutulduğunu; buna karşın anlayarak okuma, düzenli tekrar ve hata analizinin kalıcı başarı getirdiğini savunmaktadır. Bu parçadan hareketle ${n1}’in savunduğu görüşe göre aşağıdakilerden hangisine ulaşılamaz?`,
+        stem: `${n1}, ${place} yaptığı sınav hazırlığında yalnızca ezbere dayalı yöntemlerin kısa sürede unutulduğunu; buna karşın anlayarak okuma, düzenli tekrar ve hata analizinin kalıcı başarı getirdiğini savunmaktadır. Bu parçadan hareketle ${n1}’in savunduğu görüşe göre aşağıdakilerden hangisine ulaşılamaz?`,
         options, correctIndex, explanation: `Parçada ezberin tek başına kalıcı başarı getirmediği vurgulanmaktadır.`,
       };
     }
@@ -575,7 +572,7 @@ function buildUniqueVerbal(
       const { options, correctIndex } = makeOptions(wrong, distractors, uid);
       return {
         id, track, category, testNumber: testNum, subject: 'Türkçe', topic: topicTitle, difficulty: 'Orta',
-        stem: `[${trackTag} ${topicTag}.${qIdx + 1}] "${n1}, ${place} ${obj} düzenlerken '${wrong}' sözcüğünü yanlış yazdığını sonradan fark etti." Bu cümledeki yazım yanlışı hangi sözcükten kaynaklanmaktadır?`,
+        stem: `"${n1}, ${place} ${obj} düzenlerken '${wrong}' sözcüğünü yanlış yazdığını sonradan fark etti." Bu cümledeki yazım yanlışı hangi sözcükten kaynaklanmaktadır?`,
         options, correctIndex, explanation: `TDK Yazım Kılavuzu’na göre doğru yazım "${corr}" olmalıdır.`,
       };
     }
@@ -584,7 +581,7 @@ function buildUniqueVerbal(
       const { options, correctIndex } = makeOptions(n2, [n1, n3, n4, n5], uid);
       return {
         id, track, category, testNumber: testNum, subject: 'Türkçe', topic: topicTitle, difficulty: track === 'msu' ? 'MSÜ Provası' : 'Orta',
-        stem: `[${trackTag} ${topicTag}.${qIdx + 1}] ${place} düzenlenen bilgi yarışmasında ${n1}, ${n2}, ${n3}, ${n4} ve ${n5} ilk beş sırayı paylaşmıştır. ${n5} beşincidir. ${n4}, ${n3}’ün hemen arkasındadır. ${n3} ikinci değildir ve ${n2}, ${n1}’in hemen önündedir. Buna göre yarışmayı birinci sırada tamamlayan kimdir?`,
+        stem: `${place} düzenlenen bilgi yarışmasında ${n1}, ${n2}, ${n3}, ${n4} ve ${n5} ilk beş sırayı paylaşmıştır. ${n5} beşincidir. ${n4}, ${n3}’ün hemen arkasındadır. ${n3} ikinci değildir ve ${n2}, ${n1}’in hemen önündedir. Buna göre yarışmayı birinci sırada tamamlayan kimdir?`,
         options, correctIndex, explanation: `${n5} 5., ${n3}-${n4} (3-4), ${n2}-${n1} (1-2) sırasına yerleşir; birinci ${n2}’dir.`,
       };
     }
@@ -595,7 +592,7 @@ function buildUniqueVerbal(
     const { options, correctIndex } = makeOptions(voice, dist, uid);
     return {
       id, track, category, testNumber: testNum, subject: 'Türkçe', topic: topicTitle, difficulty: 'Orta',
-      stem: `[${trackTag} ${topicTag}.${qIdx + 1}] "${n1}, akşamüstü ${place} uzun zamandır beklediği ${obj} dikkatle ${verb}." cümlesindeki yüklemin çatı/nesne özelliği aşağıdakilerden hangisidir?`,
+      stem: `"${n1}, akşamüstü ${place} uzun zamandır beklediği ${obj} dikkatle ${verb}." cümlesindeki yüklemin çatı/nesne özelliği aşağıdakilerden hangisidir?`,
       options, correctIndex, explanation: `"${verb}" yüklemi dil bilgisi bakımından ${voice} özellik gösterir.`,
     };
   }
@@ -615,7 +612,7 @@ function buildUniqueVerbal(
         );
         return {
           id, track, category: 'Deneme', testNumber: testNum, subject: 'Sosyal', topic: 'Tarih Kronolojisi (ÖSYM)', difficulty: 'Orta',
-          stem: `[${trackTag} D${testNum} • S${qIdx + 1}] Türk tarihinin önemli dönüm noktalarından "${latest.title}" (${latest.year}) öncesinde gelişen olaylar incelendiğinde, aşağıdaki gelişmelerden hangisi kronolojik olarak diğerlerinden daha önce gerçekleşmiştir?`,
+          stem: `Türk tarihinin önemli dönüm noktalarından "${latest.title}" (${latest.year}) öncesinde gelişen olaylar incelendiğinde, aşağıdaki gelişmelerden hangisi kronolojik olarak diğerlerinden daha önce gerçekleşmiştir?`,
           options, correctIndex, explanation: `${earliest.title} (${earliest.year}) verilen seçenekler içinde en erken tarihlidir.`,
         };
       }
@@ -625,7 +622,7 @@ function buildUniqueVerbal(
       const { options, correctIndex } = makeOptions(target[0], dist, uid);
       return {
         id, track, category: 'Deneme', testNumber: testNum, subject: 'Sosyal', topic: 'Coğrafya & Anayasa (ÖSYM)', difficulty: 'Orta',
-        stem: `[${trackTag} D${testNum} • S${qIdx + 1}] Türkiye’nin coğrafi özellikleri ve 1982 Anayasası idari yapısı dikkate alındığında, "${target[1]}" tanımı aşağıdakilerden hangisine karşılık gelir?`,
+        stem: `Türkiye’nin coğrafi özellikleri ve 1982 Anayasası idari yapısı dikkate alındığında, "${target[1]}" tanımı aşağıdakilerden hangisine karşılık gelir?`,
         options, correctIndex, explanation: `Doğru eşleştirme ${target[0]} olmalıdır.`,
       };
     }
@@ -636,7 +633,7 @@ function buildUniqueVerbal(
     const { options, correctIndex } = makeOptions(ev.title, dist, uid);
     return {
       id, track, category, testNumber: testNum, subject: 'Sosyal', topic: topicTitle, difficulty: 'Orta',
-      stem: `[${trackTag} ${topicTag}.${qIdx + 1}] Tarihî süreçte ${ev.year} yılında gerçekleşen ve "${ev.detail}" sonucunu doğuran gelişme aşağıdakilerden hangisidir?`,
+      stem: `Tarihî süreçte ${ev.year} yılında gerçekleşen ve "${ev.detail}" sonucunu doğuran gelişme aşağıdakilerden hangisidir?`,
       options, correctIndex, explanation: `${ev.title} (${ev.year}) bu gelişmeye karşılık gelir.`,
     };
   }
@@ -650,7 +647,7 @@ function buildUniqueVerbal(
     const { options, correctIndex } = makeOptions(`${a} m/s²`, [`${a - 1} m/s²`, `${a + 1} m/s²`, `${a + 2} m/s²`, `${appliedF} m/s²`], uid);
     return {
       id, track, category: isDeneme ? 'Deneme' : 'Fen', testNumber: testNum, subject: 'Fen', topic: isDeneme ? 'Fizik - Dinamik' : topicTitle, difficulty: 'Orta',
-      stem: `[${trackTag} ${topicTag}.${qIdx + 1}] Sürtünme kuvvetinin ${friction} N olduğu yatay düzlemde duran ${m} kg kütleli cisme yatay doğrultuda ${appliedF} N kuvvet uygulanmaktadır. Cismin ivmesi kaç m/s² olur?`,
+      stem: `Sürtünme kuvvetinin ${friction} N olduğu yatay düzlemde duran ${m} kg kütleli cisme yatay doğrultuda ${appliedF} N kuvvet uygulanmaktadır. Cismin ivmesi kaç m/s² olur?`,
       options, correctIndex, explanation: `F_net = ${appliedF} - ${friction} = ${m * a} N → a = ${m * a} / ${m} = ${a} m/s².`,
     };
   }
@@ -662,7 +659,7 @@ function buildUniqueVerbal(
   const { options, correctIndex } = makeOptions(String(mass), [String(mass - 2), String(mass + 1), String(p + elec), String(n + charge)], uid);
   return {
     id, track, category: isDeneme ? 'Deneme' : 'Fen', testNumber: testNum, subject: 'Fen', topic: isDeneme ? 'Kimya - İyon Yapısı' : topicTitle, difficulty: 'Orta',
-    stem: `[${trackTag} ${topicTag}.${qIdx + 1}] +${charge} yüklü bir iyonun elektron sayısı ${elec} ve nötron sayısı ${n} olduğuna göre bu atomun kütle numarası kaçtır?`,
+    stem: `+${charge} yüklü bir iyonun elektron sayısı ${elec} ve nötron sayısı ${n} olduğuna göre bu atomun kütle numarası kaçtır?`,
     options, correctIndex, explanation: `Proton = ${elec} + ${charge} = ${p}. Kütle numarası = ${p} + ${n} = ${mass}.`,
   };
 }
