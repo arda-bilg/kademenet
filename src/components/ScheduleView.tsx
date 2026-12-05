@@ -8,6 +8,7 @@ import {
   ChevronRight,
   Circle,
   CopyPlus,
+  Pencil,
   Plus,
   Trash2,
 } from 'lucide-react';
@@ -25,6 +26,7 @@ interface ScheduleViewProps {
   onToggleTask: (taskId: string) => void;
   onUpdateTaskSolved: (taskId: string, solved: number) => void;
   onAddTask: (task: Omit<StudyTask, 'id'>) => void;
+  onUpdateTask?: (taskId: string, patch: Partial<StudyTask>) => void;
   onDeleteTask: (taskId: string) => void;
   onApplyTemplate: (templateName: string) => void;
 }
@@ -58,6 +60,7 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
   onToggleTask,
   onUpdateTaskSolved,
   onAddTask,
+  onUpdateTask,
   onDeleteTask,
   onApplyTemplate,
 }) => {
@@ -139,6 +142,7 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
     }));
   };
 
+  const [editingTaskId, setEditingTaskId] = useState<string | null>(null);
   const [newTask, setNewTask] = useState({
     day: 'Pazartesi' as DayOfWeek,
     timeSlot: '18:00 - 19:15',
@@ -149,20 +153,48 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
     durationMinutes: 75,
   });
 
+  const startEditTask = (task: StudyTask) => {
+    setEditingTaskId(task.id);
+    setNewTask({
+      day: task.day,
+      timeSlot: task.timeSlot,
+      subject: task.subject,
+      topic: task.topic,
+      resource: task.resource,
+      targetQuestions: task.targetQuestions,
+      durationMinutes: task.durationMinutes,
+    });
+    setShowAdd(true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const handleAddSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newTask.topic.trim()) return;
-    onAddTask({
-      day: newTask.day,
-      timeSlot: newTask.timeSlot,
-      subject: newTask.subject,
-      topic: newTask.topic.trim(),
-      resource: newTask.resource.trim() || 'Soru Bankası',
-      targetQuestions: Math.max(1, newTask.targetQuestions),
-      solvedQuestions: 0,
-      durationMinutes: Math.max(15, newTask.durationMinutes),
-      completed: false,
-    });
+    if (editingTaskId && onUpdateTask) {
+      onUpdateTask(editingTaskId, {
+        day: newTask.day,
+        timeSlot: newTask.timeSlot,
+        subject: newTask.subject,
+        topic: newTask.topic.trim(),
+        resource: newTask.resource.trim() || 'Soru Bankası',
+        targetQuestions: Math.max(1, newTask.targetQuestions),
+        durationMinutes: Math.max(15, newTask.durationMinutes),
+      });
+      setEditingTaskId(null);
+    } else {
+      onAddTask({
+        day: newTask.day,
+        timeSlot: newTask.timeSlot,
+        subject: newTask.subject,
+        topic: newTask.topic.trim(),
+        resource: newTask.resource.trim() || 'Soru Bankası',
+        targetQuestions: Math.max(1, newTask.targetQuestions),
+        solvedQuestions: 0,
+        durationMinutes: Math.max(15, newTask.durationMinutes),
+        completed: false,
+      });
+    }
     setNewTask({ ...newTask, topic: '', resource: '' });
     setShowAdd(false);
   };
@@ -258,7 +290,10 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
 
           <button
             type="button"
-            onClick={() => setShowAdd((p) => !p)}
+            onClick={() => {
+              setEditingTaskId(null);
+              setShowAdd((p) => !p);
+            }}
             className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700"
           >
             <Plus className="h-4 w-4 text-white" />
@@ -273,9 +308,21 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
           onSubmit={handleAddSubmit}
           className="rounded-2xl border border-slate-300 bg-white p-5 shadow-md"
         >
-          <h3 className="font-display mb-3 text-sm font-bold text-slate-900">
-            Programına Yeni Etüt Ekle
-          </h3>
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <h3 className="font-display text-sm font-bold text-slate-900">
+              {editingTaskId ? 'Etütü Düzenle / Başka Güne Taşı' : 'Programına Yeni Etüt Ekle'}
+            </h3>
+            <button
+              type="button"
+              onClick={() => {
+                setEditingTaskId(null);
+                setShowAdd(false);
+              }}
+              className="text-xs font-semibold text-slate-500 hover:text-slate-800"
+            >
+              Vazgeç
+            </button>
+          </div>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <div>
               <label className="mb-1 block text-xs font-semibold text-slate-600">
@@ -382,12 +429,25 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                 className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs"
               />
             </div>
-            <div className="flex items-end justify-end">
+            <div className="flex items-end justify-end gap-2">
+              {editingTaskId && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onDeleteTask(editingTaskId);
+                    setEditingTaskId(null);
+                    setShowAdd(false);
+                  }}
+                  className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700 hover:bg-rose-100"
+                >
+                  Kaldır
+                </button>
+              )}
               <button
                 type="submit"
                 className="w-full rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white hover:bg-blue-700"
               >
-                Programa Ekle
+                {editingTaskId ? 'Değişiklikleri Kaydet' : 'Programa Ekle'}
               </button>
             </div>
           </div>
@@ -827,14 +887,34 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                                       </div>
                                     </div>
                                   </button>
-                                  <button
-                                    type="button"
-                                    onClick={() => onDeleteTask(task.id)}
-                                    className="shrink-0 rounded p-0.5 text-slate-300 hover:bg-rose-50 hover:text-rose-600"
-                                    title="Etütü Sil"
-                                  >
-                                    <Trash2 className="h-3 w-3" />
-                                  </button>
+                                  <div className="flex shrink-0 items-center gap-0.5">
+                                    <button
+                                      type="button"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        startEditTask(task);
+                                      }}
+                                      className="rounded p-1 text-slate-400 hover:bg-blue-50 hover:text-blue-700"
+                                      title="Etütü Düzenle / Taşı"
+                                    >
+                                      <Pencil className="h-3 w-3" />
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        if (editingTaskId === task.id) {
+                                          setEditingTaskId(null);
+                                          setShowAdd(false);
+                                        }
+                                        onDeleteTask(task.id);
+                                      }}
+                                      className="rounded p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+                                      title="Etütü Kaldır"
+                                    >
+                                      <Trash2 className="h-3 w-3" />
+                                    </button>
+                                  </div>
                                 </div>
 
                                 <div className="mt-1.5 flex items-center justify-between gap-1 border-t border-slate-100 pt-1 text-[10px]">

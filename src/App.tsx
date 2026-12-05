@@ -697,6 +697,13 @@ export function App() {
     }));
   };
 
+  const handleUpdateTask = (taskId: string, patch: Partial<StudyTask>) => {
+    updateCurrentUser((u) => ({
+      ...u,
+      tasks: u.tasks.map((t) => (t.id === taskId ? { ...t, ...patch } : t)),
+    }));
+  };
+
   const handleApplyTemplate = (templateName: string) => {
     const items =
       SCHEDULE_TEMPLATES[templateName] ?? KPSS_SCHEDULE_TEMPLATES[templateName];
@@ -1333,6 +1340,7 @@ export function App() {
               onToggleTask={handleToggleTask}
               onUpdateTaskSolved={handleUpdateTaskSolved}
               onAddTask={handleAddTask}
+              onUpdateTask={handleUpdateTask}
               onDeleteTask={handleDeleteTask}
               onApplyTemplate={handleApplyTemplate}
             />
