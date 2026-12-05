@@ -11,6 +11,7 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  Palette,
   PenTool,
   ShieldCheck,
   TrendingUp,
@@ -81,6 +82,7 @@ import {
   saveAuthStore,
 } from './utils/auth';
 import { generateSmartAlerts } from './utils/scoring';
+import { loadUserTheme, saveUserTheme, type ThemeId } from './utils/themes';
 import {
   ADMIN_EMAIL,
   loadCoupons,
@@ -114,6 +116,7 @@ const isAppShell = (): boolean => {
 
 export function App() {
   const [isAppMode] = useState<boolean>(() => isAppShell());
+  const [activeTheme, setActiveTheme] = useState<ThemeId>('classic');
   const [store, setStore] = useState<AuthStoreState | null>(null);
   const [activeTab, setActiveTab] = useState<NavTab>('dashboard');
   const [authScreen, setAuthScreen] = useState<'landing' | 'auth'>(() =>
@@ -261,6 +264,16 @@ export function App() {
     store.currentUserId !== null
       ? store.users.find((u) => u.id === store.currentUserId) ?? null
       : null;
+
+  useEffect(() => {
+    if (!currentUser || !currentUser.subscription) {
+      document.documentElement.removeAttribute('data-theme');
+      return;
+    }
+    const th = loadUserTheme(currentUser);
+    setActiveTheme(th);
+    document.documentElement.setAttribute('data-theme', th);
+  }, [currentUser]);
 
   const handleLogin = async (
     email: string,
@@ -1233,6 +1246,16 @@ export function App() {
 
                 <button
                   type="button"
+                  onClick={() => selectTab('profile')}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-2xs transition hover:bg-slate-50"
+                  title="Aboneliğe Özel Temalar"
+                >
+                  <Palette className={`h-4 w-4 ${accentText}`} />
+                  <span className="hidden lg:inline">Tema</span>
+                </button>
+
+                <button
+                  type="button"
                   onClick={() => setAlertsDrawerOpen(true)}
                   className="relative inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-2xs transition hover:bg-slate-50"
                 >
@@ -1412,6 +1435,12 @@ export function App() {
               onResetProgress={handleResetProgress}
               onLogout={handleLogout}
               onDeleteAccount={handleDeleteAccount}
+              activeTheme={activeTheme}
+              onSelectTheme={(themeId) => {
+                setActiveTheme(themeId);
+                saveUserTheme(currentUser.id, themeId);
+                document.documentElement.setAttribute('data-theme', themeId);
+              }}
               onSubmitSupportRequest={({ subject, message }) => {
                 const next = submitSupportRequest({
                   userName: currentUser.fullName,

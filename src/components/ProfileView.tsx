@@ -1,10 +1,13 @@
 import React, { useState } from 'react';
 import {
   AlertTriangle,
+  Check,
   Crown,
   KeyRound,
+  Lock,
   LogOut,
   MessageSquare,
+  Palette,
   RotateCcw,
   Send,
   Trash2,
@@ -13,6 +16,7 @@ import {
 import { MSU_SCHOOLS, PRICING_PLANS } from '../data/msuData';
 import { KPSS_TARGETS } from '../data/kpssData';
 import type { Gender, UserProfile } from '../types';
+import { APP_THEMES, canUseTheme, type ThemeId } from '../utils/themes';
 
 interface ProfileViewProps {
   user: UserProfile;
@@ -33,6 +37,8 @@ interface ProfileViewProps {
   onLogout: () => void;
   onDeleteAccount: () => void;
   onSubmitSupportRequest?: (input: { subject: string; message: string }) => void;
+  activeTheme?: ThemeId;
+  onSelectTheme?: (themeId: ThemeId) => void;
 }
 
 export const ProfileView: React.FC<ProfileViewProps> = ({
@@ -43,6 +49,8 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   onLogout,
   onDeleteAccount,
   onSubmitSupportRequest,
+  activeTheme = 'classic',
+  onSelectTheme,
 }) => {
   const fullName = user.fullName;
   const city = user.city;
@@ -338,6 +346,98 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               </button>
             </div>
           </form>
+
+          {/* Subscription-Exclusive Themes */}
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Palette className="h-5 w-5 text-blue-600" />
+                <h3 className="font-display text-base font-bold text-slate-900">
+                  Aboneliğe Özel Temalar
+                </h3>
+              </div>
+              <span className="text-[11px] font-semibold text-slate-500">
+                Paketine göre özel arayüz &amp; gece modları
+              </span>
+            </div>
+
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {APP_THEMES.map((theme) => {
+                const unlocked = canUseTheme(theme, user);
+                const selected = activeTheme === theme.id;
+                return (
+                  <button
+                    key={theme.id}
+                    type="button"
+                    onClick={() => {
+                      if (!unlocked) {
+                        onOpenPricing();
+                        return;
+                      }
+                      onSelectTheme?.(theme.id);
+                    }}
+                    className={`group flex flex-col justify-between rounded-xl border p-3.5 text-left transition ${
+                      selected
+                        ? 'border-blue-600 ring-2 ring-blue-600/20'
+                        : unlocked
+                          ? 'border-slate-200 hover:border-slate-300'
+                          : 'border-slate-200 bg-slate-50/70 opacity-85 hover:opacity-100'
+                    }`}
+                  >
+                    <div>
+                      {/* Mini Swatch Preview */}
+                      <div
+                        className="mb-2.5 flex h-12 items-center justify-between rounded-lg border border-slate-200/70 px-3"
+                        style={{ backgroundColor: theme.previewBg }}
+                      >
+                        <div className="flex items-center gap-1.5">
+                          <span
+                            className="h-5 w-5 rounded-md border border-black/10"
+                            style={{ backgroundColor: theme.previewCard }}
+                          />
+                          <span
+                            className="h-5 w-10 rounded-md"
+                            style={{ backgroundColor: theme.previewAccent }}
+                          />
+                        </div>
+                        {selected ? (
+                          <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-blue-600 text-white">
+                            <Check className="h-3 w-3" />
+                          </span>
+                        ) : !unlocked ? (
+                          <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-slate-900/75 text-white">
+                            <Lock className="h-3 w-3" />
+                          </span>
+                        ) : null}
+                      </div>
+
+                      <div className="text-xs font-extrabold text-slate-900">
+                        {theme.name}
+                      </div>
+                      <div className="mt-0.5 text-[11px] leading-snug text-slate-500">
+                        {theme.subtitle}
+                      </div>
+                    </div>
+
+                    <div className="mt-2.5 flex items-center justify-between border-t border-slate-100 pt-2">
+                      <span
+                        className={`rounded-md px-2 py-0.5 text-[10px] font-bold ${
+                          unlocked
+                            ? 'bg-emerald-50 text-emerald-700'
+                            : 'bg-amber-50 text-amber-800'
+                        }`}
+                      >
+                        {theme.tierLabel}
+                      </span>
+                      <span className="text-[10px] font-bold text-blue-600">
+                        {selected ? 'Aktif ✓' : unlocked ? 'Uygula' : 'Paketi Aç →'}
+                      </span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
 
           {/* Data & Account Danger Zone */}
           <div className="rounded-2xl border border-rose-200/80 bg-white p-5 shadow-xs">
