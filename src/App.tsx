@@ -252,6 +252,20 @@ export function App() {
     }
   }, [store]);
 
+  useEffect(() => {
+    const activeUser =
+      store && store.currentUserId !== null
+        ? store.users.find((u) => u.id === store.currentUserId) ?? null
+        : null;
+    if (!activeUser || !activeUser.subscription) {
+      document.documentElement.removeAttribute('data-theme');
+      return;
+    }
+    const th = loadUserTheme(activeUser);
+    setActiveTheme(th);
+    document.documentElement.setAttribute('data-theme', th);
+  }, [store]);
+
   if (!store) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#f4f7fb] text-sm font-medium text-slate-600">
@@ -264,16 +278,6 @@ export function App() {
     store.currentUserId !== null
       ? store.users.find((u) => u.id === store.currentUserId) ?? null
       : null;
-
-  useEffect(() => {
-    if (!currentUser || !currentUser.subscription) {
-      document.documentElement.removeAttribute('data-theme');
-      return;
-    }
-    const th = loadUserTheme(currentUser);
-    setActiveTheme(th);
-    document.documentElement.setAttribute('data-theme', th);
-  }, [currentUser]);
 
   const handleLogin = async (
     email: string,
