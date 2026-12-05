@@ -832,38 +832,67 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
           </div>
 
           <div className="space-y-2.5">
-            {topics.map((topic, idx) => (
-              <div
-                key={topic.id}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-3.5 transition hover:border-slate-300 hover:shadow-2xs"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-600 font-mono text-xs font-bold text-white">
-                    {idx + 1}
-                  </div>
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-sm font-bold text-slate-900">
-                        {topic.title}
-                      </span>
-                      <span className="rounded-md bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
-                        {topic.testCount} Test • {topic.testCount * 10} Soru
-                      </span>
-                    </div>
-                    <p className="mt-0.5 text-xs text-slate-500">
-                      {topic.description}
-                    </p>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => handleSelectTopic(topic)}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white hover:bg-blue-700"
+            {topics.map((topic, idx) => {
+              const solvedTopicTestsCount = Array.from(
+                { length: topic.testCount },
+                (_, i) => i + 1
+              ).filter((n) => Boolean(solvedTests[`${category}-${topic.id}-${n}`])).length;
+              const isTopicCompleted =
+                topic.testCount > 0 && solvedTopicTestsCount >= topic.testCount;
+
+              return (
+                <div
+                  key={topic.id}
+                  className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border p-3.5 transition ${
+                    isTopicCompleted
+                      ? 'border-emerald-200 bg-emerald-50/35 hover:border-emerald-300'
+                      : 'border-slate-200 bg-white hover:border-slate-300 hover:shadow-2xs'
+                  }`}
                 >
-                  Testleri Gör →
-                </button>
-              </div>
-            ))}
+                  <div className="flex items-center gap-3">
+                    <div
+                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg font-mono text-xs font-bold text-white ${
+                        isTopicCompleted ? 'bg-emerald-600' : 'bg-blue-600'
+                      }`}
+                    >
+                      {isTopicCompleted ? <CheckCircle2 className="h-4 w-4" /> : idx + 1}
+                    </div>
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-sm font-bold text-slate-900">
+                          {topic.title}
+                        </span>
+                        <span className="rounded-md bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
+                          {topic.testCount} Test • {topic.testCount * 10} Soru
+                        </span>
+                        {isTopicCompleted ? (
+                          <span className="inline-flex items-center gap-1 rounded-md bg-emerald-600 px-2 py-0.5 text-[10px] font-bold text-white">
+                            <CheckCircle2 className="h-3 w-3" />
+                            Çözüldü
+                          </span>
+                        ) : (
+                          solvedTopicTestsCount > 0 && (
+                            <span className="rounded-md bg-blue-50 px-2 py-0.5 font-mono text-[10px] font-bold text-blue-700">
+                              {solvedTopicTestsCount}/{topic.testCount} Çözüldü
+                            </span>
+                          )
+                        )}
+                      </div>
+                      <p className="mt-0.5 text-xs text-slate-500">
+                        {topic.description}
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleSelectTopic(topic)}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white hover:bg-blue-700"
+                  >
+                    Testleri Gör →
+                  </button>
+                </div>
+              );
+            })}
           </div>
         </div>
       ) : (
