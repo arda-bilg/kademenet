@@ -21,6 +21,7 @@ import {
   type PracticeTopicMeta,
 } from '../data/practiceBank';
 import { fetchCloudQuestions, isSupabaseConfigured } from '../lib/supabase';
+import { QuestionScratchpad } from './QuestionScratchpad';
 import type { NavTab, PracticeQuestion, SubjectKey, UserProfile } from '../types';
 import { loadSystemSettings } from '../utils/adminStore';
 import { calcNet } from '../utils/scoring';
@@ -95,6 +96,8 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
   const [syncedToDaily, setSyncedToDaily] = useState(false);
   const [timedMode, setTimedMode] = useState(false);
   const [flaggedIds, setFlaggedIds] = useState<Record<string, boolean>>({});
+  const [overlayDrawings, setOverlayDrawings] = useState<Record<string, string>>({});
+  const [padDrawings, setPadDrawings] = useState<Record<string, string>>({});
   const [showWrongBank, setShowWrongBank] = useState(false);
   const [reviewingWrongBank, setReviewingWrongBank] = useState(false);
 
@@ -1035,11 +1038,18 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                 key={q.id}
                 className="animate-question-slide rounded-2xl border border-slate-200 bg-white p-6 shadow-xs"
               >
-                <div className="mb-4 flex items-center justify-between">
-                  <span className="font-display text-sm font-extrabold text-slate-900">
-                    {safeIdx + 1}. Soru
-                  </span>
-                </div>
+                <QuestionScratchpad
+                  questionId={q.id}
+                  questionLabel={`${safeIdx + 1}. Soru`}
+                  savedOverlayData={overlayDrawings[q.id]}
+                  savedPadData={padDrawings[q.id]}
+                  onSaveOverlay={(id, dataUrl) =>
+                    setOverlayDrawings((prev) => ({ ...prev, [id]: dataUrl }))
+                  }
+                  onSavePad={(id, dataUrl) =>
+                    setPadDrawings((prev) => ({ ...prev, [id]: dataUrl }))
+                  }
+                >
 
                 {q.figureSvg &&
                   q.figureSvg.trim().startsWith('<svg') &&
@@ -1097,6 +1107,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                     );
                   })}
                 </div>
+                </QuestionScratchpad>
 
                 {submitted && (
                   <div className="mt-4 flex items-start gap-2 rounded-xl border border-blue-100 bg-blue-50/70 p-3.5 text-xs text-blue-950">
