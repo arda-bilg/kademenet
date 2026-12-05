@@ -102,7 +102,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
   const [wrongPage, setWrongPage] = useState(1);
   const WRONG_PER_PAGE = 10;
   const [wrongSubjectFilter, setWrongSubjectFilter] = useState<string>('Tümü');
-  const [wrongTopicFilter, setWrongTopicFilter] = useState<string>('Tümü');
+  const [selectedWrongTopic, setSelectedWrongTopic] = useState<string | null>(null);
   const [wrongReviewQuestions, setWrongReviewQuestions] = useState<PracticeQuestion[]>([]);
   const [reviewingWrongBank, setReviewingWrongBank] = useState(false);
 
@@ -187,18 +187,15 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
         );
 
   const wrongSubjects = Array.from(new Set(wrongBank.map((w) => w.subject)));
-  const wrongTopicsForSubject = Array.from(
-    new Set(
-      wrongBank
-        .filter((w) => wrongSubjectFilter === 'Tümü' || w.subject === wrongSubjectFilter)
-        .map((w) => w.topic)
-    )
+  const subjectWrongItems = wrongBank.filter(
+    (w) => wrongSubjectFilter === 'Tümü' || w.subject === wrongSubjectFilter
   );
-  const filteredWrongBank = wrongBank.filter((w) => {
-    if (wrongSubjectFilter !== 'Tümü' && w.subject !== wrongSubjectFilter) return false;
-    if (wrongTopicFilter !== 'Tümü' && w.topic !== wrongTopicFilter) return false;
-    return true;
-  });
+  const wrongTopicsForSubject = Array.from(
+    new Set(subjectWrongItems.map((w) => w.topic))
+  );
+  const filteredWrongBank = subjectWrongItems.filter((w) =>
+    selectedWrongTopic ? w.topic === selectedWrongTopic : true
+  );
 
   const questions: PracticeQuestion[] = reviewingWrongBank
     ? wrongReviewQuestions
@@ -271,9 +268,9 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
     setSyncedToDaily(false);
   };
 
-  const handleStartWrongReview = () => {
-    if (filteredWrongBank.length === 0) return;
-    setWrongReviewQuestions(filteredWrongBank);
+  const handleStartWrongReview = (itemsToSolve: PracticeQuestion[] = filteredWrongBank) => {
+    if (itemsToSolve.length === 0) return;
+    setWrongReviewQuestions(itemsToSolve);
     setShowWrongBank(false);
     setReviewingWrongBank(true);
     setSelectedTestNumber(null);
@@ -543,181 +540,174 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
           </div>
         </div>
 
-        {/* Konu Testi modunda Ders Seçimi */}
-        {!showWrongBank && !reviewingWrongBank && solveMode === 'konu' && (
+        {/* Konu Testi veya Yanlış & Boş Defteri modunda Ders Seçimi */}
+        {((!showWrongBank && !reviewingWrongBank && solveMode === 'konu') ||
+          (showWrongBank && !reviewingWrongBank && wrongBank.length > 0)) && (
           <div className="border-t border-slate-100 pt-3">
             <div className="mb-1.5 text-[11px] font-bold uppercase tracking-wide text-slate-400">
               Ders Seç
             </div>
-            <div className="flex flex-wrap gap-1.5">
-              {subjectCategories.map((cat) => {
-                const label =
-                  isKpss && cat === 'Sosyal'
-                    ? 'Genel Kültür (Tarih/Coğ/Vat)'
-                    : cat;
-                return (
-                  <button
-                    key={cat}
-                    type="button"
-                    onClick={() => handleSelectCategory(cat)}
-                    className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold transition ${
-                      category === cat
-                        ? 'bg-blue-600 text-white'
-                        : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
-                    }`}
-                  >
-                    {label}
-                  </button>
-                );
-              })}
-            </div>
+            {showWrongBank ? (
+              <div className="flex flex-wrap gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setWrongSubjectFilter('Tümü');
+                    setSelectedWrongTopic(null);
+                    setWrongPage(1);
+                  }}
+                  className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold transition ${
+                    wrongSubjectFilter === 'Tümü'
+                      ? 'bg-blue-600 text-white'
+                      : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                  }`}
+                >
+                  Tüm Dersler ({wrongBank.length})
+                </button>
+                {wrongSubjects.map((subj) => {
+                  const count = wrongBank.filter((w) => w.subject === subj).length;
+                  return (
+                    <button
+                      key={subj}
+                      type="button"
+                      onClick={() => {
+                        setWrongSubjectFilter(subj);
+                        setSelectedWrongTopic(null);
+                        setWrongPage(1);
+                      }}
+                      className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold transition ${
+                        wrongSubjectFilter === subj
+                          ? 'bg-blue-600 text-white'
+                          : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                      }`}
+                    >
+                      {subj} ({count})
+                    </button>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="flex flex-wrap gap-1.5">
+                {subjectCategories.map((cat) => {
+                  const label =
+                    isKpss && cat === 'Sosyal'
+                      ? 'Genel Kültür (Tarih/Coğ/Vat)'
+                      : cat;
+                  return (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() => handleSelectCategory(cat)}
+                      className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold transition ${
+                        category === cat
+                          ? 'bg-blue-600 text-white'
+                          : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
         )}
       </div>
 
-      {/* Yanlış & Boş Defteri Görünümü */}
+      {/* Yanlış & Boş Defteri Görünümü (Konu Testi ile aynı Ders -> Konu akışı) */}
       {showWrongBank ? (
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h3 className="font-display text-base font-bold text-slate-900">
-                Yanlış &amp; Boş Soru Defteri ({wrongBank.length} Soru)
-              </h3>
-              <p className="text-xs text-slate-500">
-                Çözdüğün testlerde yanlış yaptığın veya boş bıraktığın sorular otomatik buraya kaydedilir.
-              </p>
+          {wrongBank.length === 0 ? (
+            <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50 p-8 text-center text-xs text-slate-500">
+              Henüz yanlış veya boş bıraktığın bir soru yok. Bir test bitirdiğinde hatalı soruların burada toplanır.
             </div>
-            <div className="flex flex-wrap gap-2">
-              {wrongBank.length > 0 && (
-                <>
+          ) : !selectedWrongTopic ? (
+            <>
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h3 className="font-display text-sm font-bold text-slate-900">
+                    Konu Seç ({wrongTopicsForSubject.length} Konu • {subjectWrongItems.length} Soru)
+                  </h3>
+                  <p className="text-xs text-slate-500">
+                    Bir konu seçerek sorularını inceleyebilir veya o konudaki yanlış/boş sorularını tek test olarak çözebilirsin.
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-2">
                   <button
                     type="button"
-                    onClick={() => setWrongBank([])}
+                    onClick={() => {
+                      setWrongBank([]);
+                      setSelectedWrongTopic(null);
+                    }}
                     className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50"
                   >
                     Defteri Temizle
                   </button>
                   <button
                     type="button"
-                    disabled={filteredWrongBank.length === 0}
-                    onClick={handleStartWrongReview}
+                    disabled={subjectWrongItems.length === 0}
+                    onClick={() => handleStartWrongReview(subjectWrongItems)}
                     className="inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-4 py-2 text-xs font-bold text-white hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     <Play className="h-3.5 w-3.5" />
-                    Seçili Soruları Tek Test Çöz ({filteredWrongBank.length})
+                    Tümünü Tek Test Çöz ({subjectWrongItems.length})
                   </button>
-                </>
-              )}
-            </div>
-          </div>
-
-          {wrongBank.length > 0 && (
-            <div className="mb-4 space-y-3 rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
-              {/* Step 1: Subject Criterion */}
-              <div>
-                <div className="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                  1. Adım: Ders Kriteri Seç
-                </div>
-                <div className="flex flex-wrap gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setWrongSubjectFilter('Tümü');
-                      setWrongTopicFilter('Tümü');
-                      setWrongPage(1);
-                    }}
-                    className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
-                      wrongSubjectFilter === 'Tümü'
-                        ? 'bg-slate-900 text-white'
-                        : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-100'
-                    }`}
-                  >
-                    Tüm Dersler ({wrongBank.length})
-                  </button>
-                  {wrongSubjects.map((subj) => {
-                    const count = wrongBank.filter((w) => w.subject === subj).length;
-                    return (
-                      <button
-                        key={subj}
-                        type="button"
-                        onClick={() => {
-                          setWrongSubjectFilter(subj);
-                          setWrongTopicFilter('Tümü');
-                          setWrongPage(1);
-                        }}
-                        className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
-                          wrongSubjectFilter === subj
-                            ? 'bg-blue-600 text-white'
-                            : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-100'
-                        }`}
-                      >
-                        {subj} ({count})
-                      </button>
-                    );
-                  })}
                 </div>
               </div>
 
-              {/* Step 2: Topic Selection */}
-              <div>
-                <div className="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                  2. Adım: Konu Seç
-                </div>
-                <div className="flex flex-wrap gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setWrongTopicFilter('Tümü');
-                      setWrongPage(1);
-                    }}
-                    className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
-                      wrongTopicFilter === 'Tümü'
-                        ? 'bg-slate-900 text-white'
-                        : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-100'
-                    }`}
-                  >
-                    Tüm Konular (
-                    {
-                      wrongBank.filter(
-                        (w) =>
-                          wrongSubjectFilter === 'Tümü' || w.subject === wrongSubjectFilter
-                      ).length
-                    }
-                    )
-                  </button>
-                  {wrongTopicsForSubject.map((topicName) => {
-                    const count = wrongBank.filter(
-                      (w) =>
-                        (wrongSubjectFilter === 'Tümü' || w.subject === wrongSubjectFilter) &&
-                        w.topic === topicName
-                    ).length;
-                    return (
-                      <button
-                        key={topicName}
-                        type="button"
-                        onClick={() => {
-                          setWrongTopicFilter(topicName);
-                          setWrongPage(1);
-                        }}
-                        className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
-                          wrongTopicFilter === topicName
-                            ? 'bg-blue-600 text-white'
-                            : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-100'
-                        }`}
-                      >
-                        {topicName} ({count})
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-          )}
+              <div className="space-y-2.5">
+                {wrongTopicsForSubject.map((topicName, idx) => {
+                  const topicItems = subjectWrongItems.filter((w) => w.topic === topicName);
+                  const subjLabel = topicItems[0]?.subject ?? '';
+                  return (
+                    <div
+                      key={topicName}
+                      className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-3.5 transition hover:border-slate-300 hover:shadow-2xs"
+                    >
+                      <div className="flex items-center gap-3">
+                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-600 font-mono text-xs font-bold text-white">
+                          {idx + 1}
+                        </div>
+                        <div>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="text-sm font-bold text-slate-900">
+                              {topicName}
+                            </span>
+                            <span className="rounded-md bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
+                              {topicItems.length} Soru
+                            </span>
+                          </div>
+                          <p className="mt-0.5 text-xs text-slate-500">
+                            {subjLabel} • Yanlış / Boş Bırakılan Sorular
+                          </p>
+                        </div>
+                      </div>
 
-          {wrongBank.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50 p-8 text-center text-xs text-slate-500">
-              Henüz yanlış veya boş bıraktığın bir soru yok. Bir test bitirdiğinde hatalı soruların burada toplanır.
-            </div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSelectedWrongTopic(topicName);
+                            setWrongPage(1);
+                          }}
+                          className="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50"
+                        >
+                          Soruları Gör
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleStartWrongReview(topicItems)}
+                          className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-blue-700"
+                        >
+                          <Play className="h-3.5 w-3.5" />
+                          Tek Test Çöz
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </>
           ) : (() => {
             const totalWrongPages = Math.max(
               1,
@@ -730,6 +720,35 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
             );
             return (
               <>
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+                  <div className="flex items-center gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedWrongTopic(null);
+                        setWrongPage(1);
+                      }}
+                      className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100"
+                    >
+                      ← Konulara Dön
+                    </button>
+                    <div>
+                      <h3 className="font-display text-sm font-bold text-slate-900">
+                        {selectedWrongTopic} ({filteredWrongBank.length} Soru)
+                      </h3>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={filteredWrongBank.length === 0}
+                    onClick={() => handleStartWrongReview(filteredWrongBank)}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white hover:bg-blue-700 disabled:opacity-40"
+                  >
+                    <Play className="h-3.5 w-3.5" />
+                    Bu Konuyu Tek Test Çöz ({filteredWrongBank.length})
+                  </button>
+                </div>
+
                 <div className="divide-y divide-slate-100">
                   {pagedWrong.map((item, idx) => (
                     <div key={item.id} className="flex items-start justify-between gap-4 py-3.5">
