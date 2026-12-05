@@ -62,6 +62,8 @@ export const TopicsView: React.FC<TopicsViewProps> = ({
   );
   const [statusFilter, setStatusFilter] = useState<'Tümü' | TopicStatus>('Tümü');
   const [search, setSearch] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
+  const TOPICS_PER_PAGE = 10;
 
   const filteredTopics = user.topics.filter((t) => {
     if (subjectFilter !== 'Tümü' && t.subject !== subjectFilter) return false;
@@ -74,6 +76,13 @@ export const TopicsView: React.FC<TopicsViewProps> = ({
     }
     return true;
   });
+
+  const totalPages = Math.max(1, Math.ceil(filteredTopics.length / TOPICS_PER_PAGE));
+  const safePage = Math.min(currentPage, totalPages);
+  const pagedTopics = filteredTopics.slice(
+    (safePage - 1) * TOPICS_PER_PAGE,
+    safePage * TOPICS_PER_PAGE
+  );
 
   const totalCompleted = user.topics.filter(
     (t) => t.status === 'Tamamlandi'
@@ -106,7 +115,10 @@ export const TopicsView: React.FC<TopicsViewProps> = ({
           <input
             type="text"
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setCurrentPage(1);
+            }}
             placeholder="Konu ara (ör. Optik, Paragraf)..."
             className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-9 pr-3 text-xs outline-none focus:border-slate-900"
           />
@@ -125,9 +137,10 @@ export const TopicsView: React.FC<TopicsViewProps> = ({
             <button
               key={subj}
               type="button"
-              onClick={() =>
-                setSubjectFilter(active ? 'Tümü' : subj)
-              }
+              onClick={() => {
+                setSubjectFilter(active ? 'Tümü' : subj);
+                setCurrentPage(1);
+              }}
               className={`rounded-xl border p-3 text-left transition ${
                 active
                   ? 'border-slate-900 bg-blue-600 text-white'
@@ -166,7 +179,10 @@ export const TopicsView: React.FC<TopicsViewProps> = ({
       <div className="flex flex-wrap items-center gap-1.5">
         <button
           type="button"
-          onClick={() => setStatusFilter('Tümü')}
+          onClick={() => {
+            setStatusFilter('Tümü');
+            setCurrentPage(1);
+          }}
           className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${
             statusFilter === 'Tümü'
               ? 'bg-blue-600 text-white'
@@ -179,7 +195,10 @@ export const TopicsView: React.FC<TopicsViewProps> = ({
           <button
             key={st}
             type="button"
-            onClick={() => setStatusFilter(st)}
+            onClick={() => {
+              setStatusFilter(st);
+              setCurrentPage(1);
+            }}
             className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${
               statusFilter === st
                 ? 'bg-blue-600 text-white'
@@ -194,7 +213,7 @@ export const TopicsView: React.FC<TopicsViewProps> = ({
       {/* Topic List */}
       <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
         <div className="divide-y divide-slate-100">
-          {filteredTopics.map((topic) => (
+          {pagedTopics.map((topic) => (
             <div
               key={topic.id}
               className="flex flex-wrap items-center justify-between gap-4 px-5 py-3.5 hover:bg-slate-50/70"
@@ -285,6 +304,46 @@ export const TopicsView: React.FC<TopicsViewProps> = ({
             </div>
           ))}
         </div>
+
+        {filteredTopics.length > TOPICS_PER_PAGE && (
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 px-5 py-3">
+            <span className="text-xs font-medium text-slate-500">
+              Sayfa {safePage} / {totalPages} (Toplam {filteredTopics.length} konu)
+            </span>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                disabled={safePage <= 1}
+                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                ← Önceki
+              </button>
+              {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
+                <button
+                  key={page}
+                  type="button"
+                  onClick={() => setCurrentPage(page)}
+                  className={`h-7 min-w-7 rounded-lg px-2 text-xs font-bold transition ${
+                    safePage === page
+                      ? 'bg-blue-600 text-white'
+                      : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                  }`}
+                >
+                  {page}
+                </button>
+              ))}
+              <button
+                type="button"
+                disabled={safePage >= totalPages}
+                onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Sonraki →
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
