@@ -195,7 +195,7 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
       durationMinutes: task.durationMinutes,
     });
   };
-  const [newTask, setNewTask] = useState({
+  const DEFAULT_NEW_TASK = {
     day: 'Pazartesi' as DayOfWeek,
     timeSlot: '18:00 - 19:15',
     subject: 'Matematik' as SubjectKey,
@@ -203,7 +203,8 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
     resource: '',
     targetQuestions: 40,
     durationMinutes: 75,
-  });
+  };
+  const [newTask, setNewTask] = useState(DEFAULT_NEW_TASK);
 
   const handleAddSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -318,7 +319,9 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
             type="button"
             onClick={() => {
               setEditingTaskId(null);
-              setShowAdd((p) => !p);
+              setFormError(null);
+              setNewTask({ ...DEFAULT_NEW_TASK });
+              setShowAdd(true);
             }}
             className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700"
           >
@@ -452,12 +455,13 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                   min={15}
                   max={240}
                   value={newTask.durationMinutes}
-                  onChange={(e) =>
+                  onChange={(e) => {
+                    setFormError(null);
                     setNewTask({
                       ...newTask,
                       durationMinutes: Number(e.target.value),
-                    })
-                  }
+                    });
+                  }}
                   className="w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 font-mono text-xs font-bold"
                 />
               </div>
@@ -488,24 +492,11 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
               >
                 Vazgeç
               </button>
-              {editingTaskId && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    onDeleteTask(editingTaskId);
-                    setEditingTaskId(null);
-                    setShowAdd(false);
-                  }}
-                  className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-bold text-rose-700 hover:bg-rose-100"
-                >
-                  Kaldır
-                </button>
-              )}
               <button
                 type="submit"
                 className="rounded-xl bg-blue-600 px-5 py-2 text-xs font-bold text-white hover:bg-blue-700"
               >
-                {editingTaskId ? 'Değişiklikleri Kaydet' : 'Programa Ekle'}
+                Programa Ekle
               </button>
             </div>
               </div>
@@ -812,17 +803,6 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                               />
                             )}
                           </div>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setNewTask((prev) => ({ ...prev, day }));
-                              setShowAdd(true);
-                            }}
-                            className="rounded-md p-1 text-slate-400 transition hover:bg-blue-50 hover:text-blue-700"
-                            title={`${day} gününe etüt ekle`}
-                          >
-                            <Plus className="h-3.5 w-3.5" />
-                          </button>
                         </div>
                       );
                     })}
@@ -855,49 +835,14 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                           className="relative border-r border-slate-200/70 last:border-r-0"
                           style={{ height: `${HOURS.length * HOUR_HEIGHT}px` }}
                         >
-                          {/* Clickable Hour Slots (disabled when occupied) */}
-                          {HOURS.map((h) => {
-                            const slotStart = `${String(h).padStart(2, '0')}:00`;
-                            const slotEnd = `${String(Math.min(23, h + 1)).padStart(2, '0')}:00`;
-                            const isOccupied = dayTasks.some((t) => {
-                              const r = parseTimeRange(t.timeSlot, t.durationMinutes);
-                              return r.startH < h + 1 && r.endH > h;
-                            });
-                            return (
-                              <button
-                                key={h}
-                                type="button"
-                                disabled={isOccupied}
-                                onClick={() => {
-                                  if (isOccupied) return;
-                                  setFormError(null);
-                                  setNewTask((prev) => ({
-                                    ...prev,
-                                    day,
-                                    timeSlot: `${slotStart} - ${slotEnd}`,
-                                  }));
-                                  setShowAdd(true);
-                                }}
-                                style={{ height: `${HOUR_HEIGHT}px` }}
-                                className={`group flex w-full items-start border-b border-slate-100 p-1 text-left transition last:border-b-0 ${
-                                  isOccupied
-                                    ? 'cursor-not-allowed bg-slate-50/40'
-                                    : 'hover:bg-blue-50/30'
-                                }`}
-                                title={
-                                  isOccupied
-                                    ? `${day} ${slotStart} saati dolu`
-                                    : `${day} ${slotStart} için etüt ekle`
-                                }
-                              >
-                                {!isOccupied && (
-                                  <span className="hidden w-full rounded-md border border-dashed border-slate-300 bg-slate-50/90 px-2 py-1 font-mono text-[10px] font-semibold text-slate-500 group-hover:block">
-                                    + {slotStart}
-                                  </span>
-                                )}
-                              </button>
-                            );
-                          })}
+                          {/* Hour Grid Lines */}
+                          {HOURS.map((h) => (
+                            <div
+                              key={h}
+                              style={{ height: `${HOUR_HEIGHT}px` }}
+                              className="w-full border-b border-slate-100 last:border-b-0"
+                            />
+                          ))}
 
                           {/* Minimal Positioned Study Session Cards (Exact Start & Duration Height) */}
                           {dayTasks.map((task) => {
@@ -932,24 +877,27 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                                 }`}
                                 title="Detayları görmek, tamamlamak veya düzenlemek için tıklayın"
                               >
-                                <div className="flex items-center justify-between gap-1">
-                                  <span
-                                    className={`truncate text-[11px] font-bold ${task.completed
-                                      ? 'text-emerald-900 line-through'
-                                      : 'text-slate-900'
+                                <div className="flex items-center justify-between gap-1.5">
+                                  <div className="flex min-w-0 items-center gap-1.5">
+                                    <span
+                                      className={`truncate text-[11px] font-extrabold ${
+                                        task.completed
+                                          ? 'text-emerald-900 line-through'
+                                          : 'text-slate-900'
                                       }`}
-                                  >
-                                    {task.subject}
-                                  </span>
+                                    >
+                                      {task.subject}
+                                    </span>
+                                    <span className="shrink-0 font-mono text-[9px] font-semibold text-blue-700">
+                                      {task.timeSlot}
+                                    </span>
+                                  </div>
                                   {task.completed && (
                                     <CheckCircle2 className="h-3 w-3 shrink-0 text-emerald-600" />
                                   )}
                                 </div>
-                                <div className="mt-0.5 truncate text-[10px] text-slate-500">
-                                  <span className="font-mono font-semibold text-blue-700">
-                                    {task.timeSlot.split('-')[0].trim()}
-                                  </span>{' '}
-                                  • {task.topic}
+                                <div className="mt-0.5 overflow-hidden text-[10px] leading-snug text-slate-600">
+                                  {task.topic}
                                 </div>
                               </button>
                             );
