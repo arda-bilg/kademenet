@@ -334,11 +334,53 @@
 }
 
 /* ===== Subscription-Exclusive App Themes ===== */
-html[data-theme="sapphire"] body {
-  background-color: #eef4fa !important;
-}
+/* 2. Buz Safir (Nordic Blueprint Studio: Lacivert Sidebar + Buz Mavisi Zemin) */
+html[data-theme="sapphire"] body,
 html[data-theme="sapphire"] .bg-\[\#FAF9F7\] {
-  background-color: #eef4fa !important;
+  background-color: #e0f2fe !important;
+  background-image:
+    radial-gradient(rgba(2, 132, 199, 0.14) 1px, transparent 1px),
+    linear-gradient(135deg, #e0f2fe 0%, #eff6ff 55%, #dbeafe 100%) !important;
+  background-size: 20px 20px, 100% 100% !important;
+}
+html[data-theme="sapphire"] aside {
+  background-color: #0f2744 !important;
+  border-color: #1e3a5f !important;
+  color: #f0f9ff !important;
+}
+html[data-theme="sapphire"] aside .text-slate-900,
+html[data-theme="sapphire"] aside .text-slate-800,
+html[data-theme="sapphire"] aside .text-slate-700,
+html[data-theme="sapphire"] aside .text-slate-600 {
+  color: #e0f2fe !important;
+}
+html[data-theme="sapphire"] aside .text-slate-500,
+html[data-theme="sapphire"] aside .text-slate-400 {
+  color: #93c5fd !important;
+}
+html[data-theme="sapphire"] aside .bg-white,
+html[data-theme="sapphire"] aside .bg-slate-50 {
+  background-color: #16355c !important;
+  border-color: #254b7c !important;
+}
+html[data-theme="sapphire"] header {
+  background-color: #133155 !important;
+  border-color: #1e426e !important;
+  color: #f0f9ff !important;
+}
+html[data-theme="sapphire"] header .text-slate-900,
+html[data-theme="sapphire"] header .text-slate-700 {
+  color: #f0f9ff !important;
+}
+html[data-theme="sapphire"] header .bg-white,
+html[data-theme="sapphire"] header .bg-slate-100 {
+  background-color: #1b4270 !important;
+  border-color: #2c5b94 !important;
+  color: #e0f2fe !important;
+}
+html[data-theme="sapphire"] main .bg-white {
+  background-color: #f8fbff !important;
+  border-color: #bae6fd !important;
 }
 html[data-theme="sapphire"] .bg-blue-600 {
   background-color: #0284c7 !important;
@@ -346,16 +388,58 @@ html[data-theme="sapphire"] .bg-blue-600 {
 html[data-theme="sapphire"] .hover\:bg-blue-700:hover {
   background-color: #0369a1 !important;
 }
-html[data-theme="sapphire"] .text-blue-600,
-html[data-theme="sapphire"] .text-blue-700 {
+html[data-theme="sapphire"] main .text-blue-600,
+html[data-theme="sapphire"] main .text-blue-700 {
   color: #0369a1 !important;
 }
 
-html[data-theme="tactical"] body {
-  background-color: #f2f4ee !important;
-}
+/* 3. Askerî Haki (MSÜ Taktik Komuta: Koyu Zeytin Sidebar + Haki Izgara Zemin) */
+html[data-theme="tactical"] body,
 html[data-theme="tactical"] .bg-\[\#FAF9F7\] {
-  background-color: #f2f4ee !important;
+  background-color: #e5ead7 !important;
+  background-image:
+    linear-gradient(to right, rgba(63, 98, 18, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(63, 98, 18, 0.06) 1px, transparent 1px) !important;
+  background-size: 28px 28px !important;
+}
+html[data-theme="tactical"] aside {
+  background-color: #232b18 !important;
+  border-color: #3a4729 !important;
+  color: #f7fee7 !important;
+}
+html[data-theme="tactical"] aside .text-slate-900,
+html[data-theme="tactical"] aside .text-slate-800,
+html[data-theme="tactical"] aside .text-slate-700,
+html[data-theme="tactical"] aside .text-slate-600 {
+  color: #ecfccb !important;
+}
+html[data-theme="tactical"] aside .text-slate-500,
+html[data-theme="tactical"] aside .text-slate-400 {
+  color: #bef264 !important;
+}
+html[data-theme="tactical"] aside .bg-white,
+html[data-theme="tactical"] aside .bg-slate-50 {
+  background-color: #2f3a21 !important;
+  border-color: #465732 !important;
+}
+html[data-theme="tactical"] header {
+  background-color: #2b351e !important;
+  border-color: #3f4e2c !important;
+  color: #f7fee7 !important;
+}
+html[data-theme="tactical"] header .text-slate-900,
+html[data-theme="tactical"] header .text-slate-700 {
+  color: #f7fee7 !important;
+}
+html[data-theme="tactical"] header .bg-white,
+html[data-theme="tactical"] header .bg-slate-100 {
+  background-color: #384527 !important;
+  border-color: #4f6138 !important;
+  color: #ecfccb !important;
+}
+html[data-theme="tactical"] main .bg-white {
+  background-color: #f7f9f2 !important;
+  border-color: #c2cbb2 !important;
 }
 html[data-theme="tactical"] .bg-blue-600 {
   background-color: #3f6212 !important;
@@ -363,8 +447,8 @@ html[data-theme="tactical"] .bg-blue-600 {
 html[data-theme="tactical"] .hover\:bg-blue-700:hover {
   background-color: #365314 !important;
 }
-html[data-theme="tactical"] .text-blue-600,
-html[data-theme="tactical"] .text-blue-700 {
+html[data-theme="tactical"] main .text-blue-600,
+html[data-theme="tactical"] main .text-blue-700 {
   color: #3f6212 !important;
 }
 html[data-theme="tactical"] .bg-blue-50 {
