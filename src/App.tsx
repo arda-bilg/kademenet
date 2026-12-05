@@ -98,10 +98,27 @@ import {
   type SystemSettings,
 } from './utils/adminStore';
 
+const isAppShell = (): boolean => {
+  if (typeof window === 'undefined') return false;
+  const win = window as unknown as {
+    Capacitor?: { isNativePlatform?: () => boolean };
+    navigator?: Navigator & { standalone?: boolean };
+  };
+  if (win.Capacitor?.isNativePlatform?.()) return true;
+  if (window.matchMedia?.('(display-mode: standalone)').matches) return true;
+  if (win.navigator?.standalone === true) return true;
+  if (window.location.hostname === '127.0.0.1' && window.location.port === '41790') return true;
+  if (new URLSearchParams(window.location.search).get('app') === '1') return true;
+  return false;
+};
+
 export function App() {
+  const [isAppMode] = useState<boolean>(() => isAppShell());
   const [store, setStore] = useState<AuthStoreState | null>(null);
   const [activeTab, setActiveTab] = useState<NavTab>('dashboard');
-  const [authScreen, setAuthScreen] = useState<'landing' | 'auth'>('landing');
+  const [authScreen, setAuthScreen] = useState<'landing' | 'auth'>(() =>
+    isAppShell() ? 'auth' : 'landing'
+  );
   const [authInitialMode, setAuthInitialMode] = useState<'login' | 'register'>('login');
   const [selectedTrack, setSelectedTrack] = useState<ExamTrack>('msu');
   const [selectedTrialPlan, setSelectedTrialPlan] = useState<PlanId | null>(null);
@@ -189,7 +206,7 @@ export function App() {
       const state = event.state as { view?: 'landing' | 'auth' | 'app'; tab?: NavTab; mode?: 'login' | 'register' } | null;
       if (!state || state.view === 'landing') {
         setStore((prev) => (prev ? { ...prev, currentUserId: null } : prev));
-        setAuthScreen('landing');
+        setAuthScreen(isAppMode ? 'auth' : 'landing');
         setMobileMenuOpen(false);
         setReportModalOpen(false);
         return;
@@ -205,8 +222,12 @@ export function App() {
       if (state.view === 'app') {
         setStore((prev) => {
           if (!prev || prev.currentUserId === null) {
-            window.history.replaceState({ view: 'landing' }, '', '#tanitim');
-            setAuthScreen('landing');
+            window.history.replaceState(
+              { view: isAppMode ? 'auth' : 'landing' },
+              '',
+              isAppMode ? '#giris' : '#tanitim'
+            );
+            setAuthScreen(isAppMode ? 'auth' : 'landing');
             return prev;
           }
           if (state.tab) {
@@ -510,7 +531,7 @@ export function App() {
   };
 
   if (!currentUser) {
-    if (authScreen === 'landing') {
+    if (authScreen === 'landing' && !isAppMode) {
       return (
         <LandingView
           onStartTrial={(planId, track) => {
@@ -550,10 +571,14 @@ export function App() {
         initialMode={authInitialMode}
         initialTrack={selectedTrack}
         selectedTrialPlan={selectedTrialPlan}
-        onBackToLanding={() => {
-          setAuthScreen('landing');
-          window.history.pushState({ view: 'landing' }, '', '#tanitim');
-        }}
+        onBackToLanding={
+          isAppMode
+            ? undefined
+            : () => {
+                setAuthScreen('landing');
+                window.history.pushState({ view: 'landing' }, '', '#tanitim');
+              }
+        }
       />
     );
   }
