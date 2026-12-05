@@ -1021,18 +1021,6 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                     >
                       +10 Soru Ekle
                     </button>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        onUpdateTaskSolved(
-                          activeModalTask.id,
-                          activeModalTask.targetQuestions
-                        )
-                      }
-                      className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-700"
-                    >
-                      Hedefi Tamamla (Bitir)
-                    </button>
                   </div>
                 </div>
 
