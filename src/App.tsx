@@ -82,7 +82,7 @@ import {
   saveAuthStore,
 } from './utils/auth';
 import { generateSmartAlerts } from './utils/scoring';
-import { loadUserTheme, saveUserTheme, type ThemeId } from './utils/themes';
+import { APP_THEMES, loadUserTheme, saveUserTheme, type ThemeId } from './utils/themes';
 import {
   ADMIN_EMAIL,
   loadCoupons,
@@ -1255,7 +1255,11 @@ export function App() {
                   title="Aboneliğe Özel Temalar"
                 >
                   <Palette className={`h-4 w-4 ${accentText}`} />
-                  <span className="hidden lg:inline">Tema</span>
+                  <span className="hidden lg:inline">
+                    {activeTheme === 'classic'
+                      ? 'Tema'
+                      : `Tema: ${APP_THEMES.find((t) => t.id === activeTheme)?.name ?? 'Tema'}`}
+                  </span>
                 </button>
 
                 <button

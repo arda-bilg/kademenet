@@ -333,18 +333,20 @@
   }
 }
 
-/* ===== Subscription-Exclusive App Themes ===== */
-/* 2. Buz Safir (Nordic Blueprint Studio: Lacivert Sidebar + Buz Mavisi Zemin) */
+/* ===== Subscription-Exclusive App Themes (Full Atmospheric Worlds) ===== */
+/* 2. Buz Safir (Teknik Blueprint Çizim: Çift Katmanlı Izgara + Buzlu Cam Kartlar) */
 html[data-theme="sapphire"] body,
 html[data-theme="sapphire"] .bg-\[\#FAF9F7\] {
-  background-color: #e0f2fe !important;
+  background-color: #dceefb !important;
   background-image:
-    radial-gradient(rgba(2, 132, 199, 0.14) 1px, transparent 1px),
-    linear-gradient(135deg, #e0f2fe 0%, #eff6ff 55%, #dbeafe 100%) !important;
-  background-size: 20px 20px, 100% 100% !important;
+    linear-gradient(rgba(2, 132, 199, 0.13) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(2, 132, 199, 0.13) 1px, transparent 1px),
+    linear-gradient(rgba(2, 132, 199, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(2, 132, 199, 0.06) 1px, transparent 1px) !important;
+  background-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px !important;
 }
 html[data-theme="sapphire"] aside {
-  background-color: #0f2744 !important;
+  background: linear-gradient(180deg, #0b1f3a 0%, #0f294a 100%) !important;
   border-color: #1e3a5f !important;
   color: #f0f9ff !important;
 }
@@ -364,7 +366,7 @@ html[data-theme="sapphire"] aside .bg-slate-50 {
   border-color: #254b7c !important;
 }
 html[data-theme="sapphire"] header {
-  background-color: #133155 !important;
+  background-color: rgba(15, 41, 74, 0.94) !important;
   border-color: #1e426e !important;
   color: #f0f9ff !important;
 }
@@ -379,8 +381,10 @@ html[data-theme="sapphire"] header .bg-slate-100 {
   color: #e0f2fe !important;
 }
 html[data-theme="sapphire"] main .bg-white {
-  background-color: #f8fbff !important;
-  border-color: #bae6fd !important;
+  background-color: rgba(255, 255, 255, 0.88) !important;
+  backdrop-filter: blur(8px) !important;
+  border-color: #93c5fd !important;
+  box-shadow: 0 4px 18px -6px rgba(2, 132, 199, 0.16) !important;
 }
 html[data-theme="sapphire"] .bg-blue-600 {
   background-color: #0284c7 !important;
@@ -393,18 +397,15 @@ html[data-theme="sapphire"] main .text-blue-700 {
   color: #0369a1 !important;
 }
 
-/* 3. Askerî Haki (MSÜ Taktik Komuta: Koyu Zeytin Sidebar + Haki Izgara Zemin) */
+/* 3. Askerî Haki (Topografik Harita Kontur Deseni + Keskin Taktik Köşeler) */
 html[data-theme="tactical"] body,
 html[data-theme="tactical"] .bg-\[\#FAF9F7\] {
-  background-color: #e5ead7 !important;
-  background-image:
-    linear-gradient(to right, rgba(63, 98, 18, 0.06) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(63, 98, 18, 0.06) 1px, transparent 1px) !important;
-  background-size: 28px 28px !important;
+  background-color: #e4ead5 !important;
+  background-image: url("data:image/svg+xml,%3Csvg width='160' height='160' viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 40 Q 40 15 80 40 T 160 40 M0 90 Q 45 65 90 95 T 160 88 M0 140 Q 35 120 75 142 T 160 135 M30 0 Q 50 45 25 90 T 35 160 M115 0 Q 95 55 125 105 T 110 160' fill='none' stroke='%234d7c0f' stroke-opacity='0.14' stroke-width='1.3'/%3E%3C/svg%3E") !important;
 }
 html[data-theme="tactical"] aside {
-  background-color: #232b18 !important;
-  border-color: #3a4729 !important;
+  background: linear-gradient(180deg, #1d2414 0%, #26301a 100%) !important;
+  border-color: #3f4f2b !important;
   color: #f7fee7 !important;
 }
 html[data-theme="tactical"] aside .text-slate-900,
@@ -423,7 +424,7 @@ html[data-theme="tactical"] aside .bg-slate-50 {
   border-color: #465732 !important;
 }
 html[data-theme="tactical"] header {
-  background-color: #2b351e !important;
+  background-color: rgba(38, 48, 26, 0.95) !important;
   border-color: #3f4e2c !important;
   color: #f7fee7 !important;
 }
@@ -437,9 +438,15 @@ html[data-theme="tactical"] header .bg-slate-100 {
   border-color: #4f6138 !important;
   color: #ecfccb !important;
 }
+html[data-theme="tactical"] main .rounded-2xl,
+html[data-theme="tactical"] main .rounded-xl {
+  border-radius: 7px !important;
+}
 html[data-theme="tactical"] main .bg-white {
-  background-color: #f7f9f2 !important;
-  border-color: #c2cbb2 !important;
+  background-color: rgba(248, 250, 243, 0.94) !important;
+  border-color: #a3b18a !important;
+  border-width: 1.5px !important;
+  box-shadow: 3px 3px 0px rgba(63, 98, 18, 0.14) !important;
 }
 html[data-theme="tactical"] .bg-blue-600 {
   background-color: #3f6212 !important;
@@ -455,20 +462,29 @@ html[data-theme="tactical"] .bg-blue-50 {
   background-color: #ecfccb !important;
 }
 
-/* Dark Pro Themes: Midnight & Gold Summit */
+/* 4. Gece Operasyonu (Pro Dark Mode: Yıldız/Matris Deseni + Neon Cam Kartlar) */
 html[data-theme="midnight"] body,
 html[data-theme="midnight"] .bg-\[\#FAF9F7\] {
-  background-color: #0f172a !important;
+  background-color: #0b1120 !important;
+  background-image:
+    radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.12) 0%, transparent 45%),
+    radial-gradient(circle at 80% 75%, rgba(99, 102, 241, 0.12) 0%, transparent 45%),
+    radial-gradient(rgba(148, 163, 184, 0.16) 1px, transparent 1px) !important;
+  background-size: 100% 100%, 100% 100%, 26px 26px !important;
   color: #f1f5f9 !important;
 }
 html[data-theme="midnight"] .bg-white,
 html[data-theme="midnight"] .bg-slate-50,
 html[data-theme="midnight"] .bg-slate-50\/70,
 html[data-theme="midnight"] .bg-slate-50\/80 {
-  background-color: #1e293b !important;
+  background-color: rgba(15, 23, 42, 0.85) !important;
+  backdrop-filter: blur(10px) !important;
+}
+html[data-theme="midnight"] main .bg-white {
+  box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.12), 0 10px 25px -10px rgba(2, 6, 23, 0.7) !important;
 }
 html[data-theme="midnight"] .bg-slate-100 {
-  background-color: #334155 !important;
+  background-color: #1e293b !important;
 }
 html[data-theme="midnight"] .border-slate-200,
 html[data-theme="midnight"] .border-stone-200,
@@ -487,30 +503,44 @@ html[data-theme="midnight"] .text-slate-500 {
 }
 html[data-theme="midnight"] .bg-blue-600 {
   background-color: #0284c7 !important;
+  box-shadow: 0 0 16px -3px rgba(56, 189, 248, 0.45) !important;
 }
 html[data-theme="midnight"] .text-blue-600,
 html[data-theme="midnight"] .text-blue-700 {
   color: #38bdf8 !important;
 }
 
+/* 5. Altın Zirve (Pro Lüks Stüdyo: Diyagonal Altın Desen + Kadife Kartlar) */
 html[data-theme="gold-summit"] body,
 html[data-theme="gold-summit"] .bg-\[\#FAF9F7\] {
-  background-color: #181512 !important;
+  background-color: #141210 !important;
+  background-image:
+    radial-gradient(circle at 75% 15%, rgba(217, 119, 6, 0.14) 0%, transparent 48%),
+    repeating-linear-gradient(
+      45deg,
+      rgba(245, 158, 11, 0.04) 0px,
+      rgba(245, 158, 11, 0.04) 1px,
+      transparent 1px,
+      transparent 18px
+    ) !important;
   color: #faf7f2 !important;
 }
 html[data-theme="gold-summit"] .bg-white,
 html[data-theme="gold-summit"] .bg-slate-50,
 html[data-theme="gold-summit"] .bg-slate-50\/70,
 html[data-theme="gold-summit"] .bg-slate-50\/80 {
-  background-color: #24201c !important;
+  background-color: rgba(34, 30, 26, 0.92) !important;
+}
+html[data-theme="gold-summit"] main .bg-white {
+  box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.16), 0 10px 25px -10px rgba(0, 0, 0, 0.65) !important;
 }
 html[data-theme="gold-summit"] .bg-slate-100 {
-  background-color: #322c26 !important;
+  background-color: #2e2822 !important;
 }
 html[data-theme="gold-summit"] .border-slate-200,
 html[data-theme="gold-summit"] .border-stone-200,
 html[data-theme="gold-summit"] .border-slate-100 {
-  border-color: #3b332b !important;
+  border-color: #443a2f !important;
 }
 html[data-theme="gold-summit"] .text-slate-900,
 html[data-theme="gold-summit"] .text-slate-800,
@@ -524,6 +554,7 @@ html[data-theme="gold-summit"] .text-slate-500 {
 }
 html[data-theme="gold-summit"] .bg-blue-600 {
   background-color: #d97706 !important;
+  box-shadow: 0 0 16px -3px rgba(245, 158, 11, 0.4) !important;
 }
 html[data-theme="gold-summit"] .hover\:bg-blue-700:hover {
   background-color: #b45309 !important;
