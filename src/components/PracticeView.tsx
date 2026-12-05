@@ -116,6 +116,32 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
     }
   });
 
+  const solvedTestsStorageKey = `kademenet_solved_tests_${user.id}_${track}`;
+  const [solvedTests, setSolvedTests] = useState<Record<string, boolean>>(() => {
+    try {
+      const raw = localStorage.getItem(solvedTestsStorageKey);
+      return raw ? (JSON.parse(raw) as Record<string, boolean>) : {};
+    } catch {
+      return {};
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(solvedTestsStorageKey, JSON.stringify(solvedTests));
+    } catch {
+      // ignore
+    }
+  }, [solvedTestsStorageKey, solvedTests]);
+
+  const getSolvedTestKey = (testNum: number) =>
+    `${category}-${selectedTopic?.id ?? 'deneme'}-${testNum}`;
+
+  const toggleSolvedTest = (testNum: number) => {
+    const key = getSolvedTestKey(testNum);
+    setSolvedTests((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
+
   useEffect(() => {
     try {
       localStorage.setItem(wrongStorageKey, JSON.stringify(wrongBank));
@@ -286,6 +312,10 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
     setSubmitted(true);
     setTimerRunning(false);
     if (!reviewingWrongBank) {
+      if (selectedTestNumber !== null) {
+        const key = getSolvedTestKey(selectedTestNumber);
+        setSolvedTests((prev) => ({ ...prev, [key]: true }));
+      }
       const newWrongs = questions.filter(
         (item) => answers[item.id] === undefined || answers[item.id] !== item.correctIndex
       );
@@ -875,6 +905,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
               )
               .map((item) => {
               const locked = isTestLocked(item.minTier, item.testNumber);
+              const isSolved = Boolean(solvedTests[getSolvedTestKey(item.testNumber)]);
               const tierLabel =
                 item.minTier === 'trial'
                   ? 'Ücretsiz Deneme'
@@ -888,7 +919,9 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                   className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border p-3.5 transition ${
                     locked
                       ? 'border-slate-200 bg-slate-50/70'
-                      : 'border-slate-200 bg-white hover:border-slate-300 hover:shadow-2xs'
+                      : isSolved
+                        ? 'border-emerald-200 bg-emerald-50/35 hover:border-emerald-300'
+                        : 'border-slate-200 bg-white hover:border-slate-300 hover:shadow-2xs'
                   }`}
                 >
                   <div className="flex items-center gap-3">
@@ -896,7 +929,9 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                       className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg font-mono text-xs font-bold ${
                         locked
                           ? 'bg-slate-200 text-slate-500'
-                          : 'bg-blue-600 text-white'
+                          : isSolved
+                            ? 'bg-emerald-600 text-white'
+                            : 'bg-blue-600 text-white'
                       }`}
                     >
                       {locked ? <Lock className="h-4 w-4" /> : `#${item.testNumber}`}
@@ -937,15 +972,29 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                       Paketi Yükselt
                     </button>
                   ) : (
-                    <button
-                      type="button"
-                      disabled={isLimitReached}
-                      onClick={() => handleStartTest(item.testNumber)}
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                      <Play className="h-3.5 w-3.5 text-white" />
-                      Testi Başlat
-                    </button>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => toggleSolvedTest(item.testNumber)}
+                        className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition ${
+                          isSolved
+                            ? 'border-emerald-300 bg-emerald-600 text-white hover:bg-emerald-700'
+                            : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                        }`}
+                      >
+                        <CheckCircle2 className="h-3.5 w-3.5" />
+                        {isSolved ? 'Çözdüm ✓' : 'Testi Çözdüm'}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={isLimitReached}
+                        onClick={() => handleStartTest(item.testNumber)}
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        <Play className="h-3.5 w-3.5 text-white" />
+                        Testi Başlat
+                      </button>
+                    </div>
                   )}
                 </div>
               );
