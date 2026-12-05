@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Bookmark,
   CheckCircle2,
@@ -868,9 +869,9 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
             setTimerRunning(false);
           };
 
-          return (
-            <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-3 backdrop-blur-md sm:p-6">
-              <div className="animate-page-enter flex max-h-[92vh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-stone-200 bg-[#FAF9F7] shadow-2xl">
+          return createPortal(
+            <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-900/45 px-3 pb-4 pt-3 backdrop-blur-md sm:px-6 sm:pt-5">
+              <div className="animate-page-enter flex max-h-[94vh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-stone-200 bg-[#FAF9F7] shadow-2xl">
                 {/* Modal Top Bar */}
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 bg-white px-5 py-3.5">
                   <div className="flex items-center gap-3">
@@ -1306,7 +1307,8 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
             </div>
                 </div>
               </div>
-            </div>
+            </div>,
+            document.body
           );
         })()}
     </div>
