@@ -39,13 +39,11 @@ import {
   DEMO_PASSWORD_PLAIN,
   MSU_SCHOOLS,
   PRICING_PLANS,
-  SCHEDULE_TEMPLATES,
 } from './data/msuData';
 import {
   createKpssDemoMember,
   KPSS_DEMO_EMAIL,
   KPSS_PRICING_PLANS,
-  KPSS_SCHEDULE_TEMPLATES,
   KPSS_TARGETS,
 } from './data/kpssData';
 import type {
@@ -704,20 +702,6 @@ export function App() {
     }));
   };
 
-  const handleApplyTemplate = (templateName: string) => {
-    const items =
-      SCHEDULE_TEMPLATES[templateName] ?? KPSS_SCHEDULE_TEMPLATES[templateName];
-    if (!items) return;
-    const stamped: StudyTask[] = items.map((item, idx) => ({
-      ...item,
-      id: `tpl-${Date.now()}-${idx}`,
-    }));
-    updateCurrentUser((u) => ({
-      ...u,
-      tasks: [...u.tasks, ...stamped],
-    }));
-  };
-
   const handleQuickAddDailyLog = (
     subject: SubjectKey,
     count: number,
@@ -1342,7 +1326,6 @@ export function App() {
               onAddTask={handleAddTask}
               onUpdateTask={handleUpdateTask}
               onDeleteTask={handleDeleteTask}
-              onApplyTemplate={handleApplyTemplate}
             />
           )}
 

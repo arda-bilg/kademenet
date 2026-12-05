@@ -7,13 +7,10 @@ import {
   ChevronLeft,
   ChevronRight,
   Circle,
-  CopyPlus,
   Pencil,
   Plus,
   Trash2,
 } from 'lucide-react';
-import { SCHEDULE_TEMPLATES } from '../data/msuData';
-import { KPSS_SCHEDULE_TEMPLATES } from '../data/kpssData';
 import type {
   DayOfWeek,
   StudyTask,
@@ -28,7 +25,6 @@ interface ScheduleViewProps {
   onAddTask: (task: Omit<StudyTask, 'id'>) => void;
   onUpdateTask?: (taskId: string, patch: Partial<StudyTask>) => void;
   onDeleteTask: (taskId: string) => void;
-  onApplyTemplate: (templateName: string) => void;
 }
 
 const DAYS: DayOfWeek[] = [
@@ -62,15 +58,9 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
   onAddTask,
   onUpdateTask,
   onDeleteTask,
-  onApplyTemplate,
 }) => {
-  const isKpss = user.examTrack === 'kpss-ortaogretim';
-  const activeTemplates = isKpss ? KPSS_SCHEDULE_TEMPLATES : SCHEDULE_TEMPLATES;
   const [selectedDay, setSelectedDay] = useState<'Tüm Hafta' | DayOfWeek>(
     'Tüm Hafta'
-  );
-  const [selectedTemplate, setSelectedTemplate] = useState<string>(
-    Object.keys(activeTemplates)[0]
   );
   const [showAdd, setShowAdd] = useState(false);
   const [agendaMode, setAgendaMode] = useState<'weekly' | 'monthly'>('weekly');
@@ -263,28 +253,6 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
             >
               <Calendar className="h-3.5 w-3.5" />
               Aylık Takvim
-            </button>
-          </div>
-
-          <div className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 p-1">
-            <select
-              value={selectedTemplate}
-              onChange={(e) => setSelectedTemplate(e.target.value)}
-              className="bg-transparent px-2 py-1 text-xs font-medium text-slate-700 outline-none"
-            >
-              {Object.keys(activeTemplates).map((name) => (
-                <option key={name} value={name}>
-                  {name}
-                </option>
-              ))}
-            </select>
-            <button
-              type="button"
-              onClick={() => onApplyTemplate(selectedTemplate)}
-              className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1 text-xs font-semibold text-slate-800 shadow-2xs hover:bg-slate-100"
-            >
-              <CopyPlus className="h-3.5 w-3.5 text-blue-600" />
-              Şablon Ekle
             </button>
           </div>
 
