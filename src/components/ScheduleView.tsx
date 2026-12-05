@@ -281,28 +281,43 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
         </div>
       </div>
 
-      {/* Add Etüt Form */}
-      {showAdd && (
-        <form
-          onSubmit={handleAddSubmit}
-          className="rounded-2xl border border-slate-300 bg-white p-5 shadow-md"
-        >
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <h3 className="font-display text-sm font-bold text-slate-900">
-              {editingTaskId ? 'Etütü Düzenle / Başka Güne Taşı' : 'Programına Yeni Etüt Ekle'}
-            </h3>
-            <button
-              type="button"
-              onClick={() => {
-                setEditingTaskId(null);
-                setShowAdd(false);
-              }}
-              className="text-xs font-semibold text-slate-500 hover:text-slate-800"
+      {/* Add Etüt Blurred-Backdrop Modal */}
+      {showAdd &&
+        createPortal(
+          <div
+            onClick={() => {
+              setEditingTaskId(null);
+              setShowAdd(false);
+            }}
+            className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-900/45 px-3 pb-6 pt-10 backdrop-blur-md sm:px-6 sm:pt-14"
+          >
+            <form
+              onClick={(e) => e.stopPropagation()}
+              onSubmit={handleAddSubmit}
+              className="animate-page-enter w-full max-w-xl overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-2xl"
             >
-              Vazgeç
-            </button>
-          </div>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="flex items-center justify-between gap-2 border-b border-slate-100 bg-[#FAF9F7] px-5 py-4">
+                <div>
+                  <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-blue-600">
+                    {newTask.day} • {newTask.timeSlot}
+                  </span>
+                  <h3 className="mt-0.5 font-display text-base font-extrabold text-slate-900">
+                    {editingTaskId ? 'Etütü Düzenle / Başka Güne Taşı' : 'Programına Yeni Etüt Ekle'}
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEditingTaskId(null);
+                    setShowAdd(false);
+                  }}
+                  className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-200/70 hover:text-slate-700"
+                  aria-label="Kapat"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+              <div className="grid gap-3.5 p-5 sm:grid-cols-2">
             <div>
               <label className="mb-1 block text-xs font-semibold text-slate-600">
                 Gün
@@ -393,7 +408,7 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                 />
               </div>
             </div>
-            <div className="sm:col-span-3">
+            <div className="sm:col-span-2">
               <label className="mb-1 block text-xs font-semibold text-slate-600">
                 Konu / Kazanım *
               </label>
@@ -408,7 +423,17 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                 className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs"
               />
             </div>
-            <div className="flex items-end justify-end gap-2">
+            <div className="flex items-center justify-end gap-2 pt-2 sm:col-span-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setEditingTaskId(null);
+                  setShowAdd(false);
+                }}
+                className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50"
+              >
+                Vazgeç
+              </button>
               {editingTaskId && (
                 <button
                   type="button"
@@ -417,21 +442,23 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                     setEditingTaskId(null);
                     setShowAdd(false);
                   }}
-                  className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700 hover:bg-rose-100"
+                  className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-bold text-rose-700 hover:bg-rose-100"
                 >
                   Kaldır
                 </button>
               )}
               <button
                 type="submit"
-                className="w-full rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white hover:bg-blue-700"
+                className="rounded-xl bg-blue-600 px-5 py-2 text-xs font-bold text-white hover:bg-blue-700"
               >
                 {editingTaskId ? 'Değişiklikleri Kaydet' : 'Programa Ekle'}
               </button>
             </div>
-          </div>
-        </form>
-      )}
+              </div>
+            </form>
+          </div>,
+          document.body
+        )}
 
       {agendaMode === 'monthly' ? (
         <div key="monthly" className="animate-page-enter grid gap-6 lg:grid-cols-12">
