@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   BarChart3,
   Calendar,
@@ -7,9 +8,9 @@ import {
   ChevronLeft,
   ChevronRight,
   Circle,
-  Pencil,
   Plus,
   Trash2,
+  X,
 } from 'lucide-react';
 import type {
   DayOfWeek,
@@ -133,7 +134,8 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
   };
 
   const [editingTaskId, setEditingTaskId] = useState<string | null>(null);
-  const [newTask, setNewTask] = useState({
+  const [activeTaskId, setActiveTaskId] = useState<string | null>(null);
+  const [modalEdit, setModalEdit] = useState({
     day: 'Pazartesi' as DayOfWeek,
     timeSlot: '18:00 - 19:15',
     subject: 'Matematik' as SubjectKey,
@@ -143,9 +145,11 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
     durationMinutes: 75,
   });
 
-  const startEditTask = (task: StudyTask) => {
-    setEditingTaskId(task.id);
-    setNewTask({
+  const activeModalTask = user.tasks.find((t) => t.id === activeTaskId) ?? null;
+
+  const openTaskModal = (task: StudyTask) => {
+    setActiveTaskId(task.id);
+    setModalEdit({
       day: task.day,
       timeSlot: task.timeSlot,
       subject: task.subject,
@@ -154,9 +158,16 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
       targetQuestions: task.targetQuestions,
       durationMinutes: task.durationMinutes,
     });
-    setShowAdd(true);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
+  const [newTask, setNewTask] = useState({
+    day: 'Pazartesi' as DayOfWeek,
+    timeSlot: '18:00 - 19:15',
+    subject: 'Matematik' as SubjectKey,
+    topic: '',
+    resource: '',
+    targetQuestions: 40,
+    durationMinutes: 75,
+  });
 
   const handleAddSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -797,126 +808,55 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                             );
                           })}
 
-                          {/* Positioned Study Session Cards */}
+                          {/* Minimal Positioned Study Session Cards */}
                           {dayTasks.map((task, idx) => {
                             const startH = parseStartHour(task.timeSlot);
                             const rawTop = (startH - START_HOUR) * HOUR_HEIGHT + 2;
-                            // Prevent overlapping cards at exact same hour
-                            const sameHourOffset =
-                              idx > 0 &&
-                              Math.abs(parseStartHour(dayTasks[idx - 1].timeSlot) - startH) < 0.75
-                                ? 28
-                                : 0;
+                            // Stack cleanly if multiple tasks fall near the same hour
+                            const nearbyBefore = dayTasks
+                              .slice(0, idx)
+                              .filter(
+                                (prevT) => Math.abs(parseStartHour(prevT.timeSlot) - startH) < 0.9
+                              ).length;
                             const topPx = Math.min(
-                              HOURS.length * HOUR_HEIGHT - 96,
-                              Math.max(2, rawTop + sameHourOffset)
-                            );
-                            const cardHeight = Math.max(
-                              88,
-                              Math.round((task.durationMinutes / 60) * HOUR_HEIGHT) - 4
+                              HOURS.length * HOUR_HEIGHT - 58,
+                              Math.max(2, rawTop + nearbyBefore * 54)
                             );
 
                             return (
-                              <div
+                              <button
                                 key={task.id}
-                                style={{ top: `${topPx}px`, minHeight: `${cardHeight}px` }}
-                                className={`absolute inset-x-1 z-10 flex flex-col justify-between rounded-xl border border-l-4 bg-white p-2 shadow-sm transition hover:z-20 hover:shadow-md ${
+                                type="button"
+                                onClick={() => openTaskModal(task)}
+                                style={{ top: `${topPx}px`, minHeight: '50px' }}
+                                className={`absolute inset-x-1 z-10 flex flex-col justify-center rounded-lg border border-l-4 px-2 py-1.5 text-left shadow-2xs transition hover:z-20 hover:-translate-y-0.5 hover:shadow-md ${
                                   task.completed
-                                    ? 'border-emerald-200 border-l-emerald-600 bg-emerald-50/80'
-                                    : 'border-slate-200 border-l-blue-600'
+                                    ? 'border-emerald-200 border-l-emerald-600 bg-emerald-50/90'
+                                    : 'border-slate-200 border-l-blue-600 bg-white'
                                 }`}
+                                title="Detayları görmek, tamamlamak veya düzenlemek için tıklayın"
                               >
-                                <div className="flex items-start justify-between gap-1">
-                                  <button
-                                    type="button"
-                                    onClick={() => onToggleTask(task.id)}
-                                    className="flex min-w-0 items-start gap-1.5 text-left"
+                                <div className="flex items-center justify-between gap-1">
+                                  <span
+                                    className={`truncate text-[11px] font-bold ${
+                                      task.completed
+                                        ? 'text-emerald-900 line-through'
+                                        : 'text-slate-900'
+                                    }`}
                                   >
-                                    {task.completed ? (
-                                      <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600" />
-                                    ) : (
-                                      <Circle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400" />
-                                    )}
-                                    <div className="min-w-0">
-                                      <div className="truncate text-[11px] font-extrabold text-slate-900">
-                                        {task.subject}
-                                      </div>
-                                      <div className="truncate font-mono text-[10px] font-medium text-blue-700">
-                                        {task.timeSlot}
-                                      </div>
-                                      <div
-                                        className={`mt-0.5 line-clamp-2 text-[10px] leading-tight ${
-                                          task.completed
-                                            ? 'text-slate-500 line-through'
-                                            : 'text-slate-600'
-                                        }`}
-                                      >
-                                        {task.topic}
-                                      </div>
-                                    </div>
-                                  </button>
-                                  <div className="flex shrink-0 items-center gap-0.5">
-                                    <button
-                                      type="button"
-                                      onClick={(e) => {
-                                        e.stopPropagation();
-                                        startEditTask(task);
-                                      }}
-                                      className="rounded p-1 text-slate-400 hover:bg-blue-50 hover:text-blue-700"
-                                      title="Etütü Düzenle / Taşı"
-                                    >
-                                      <Pencil className="h-3 w-3" />
-                                    </button>
-                                    <button
-                                      type="button"
-                                      onClick={(e) => {
-                                        e.stopPropagation();
-                                        if (editingTaskId === task.id) {
-                                          setEditingTaskId(null);
-                                          setShowAdd(false);
-                                        }
-                                        onDeleteTask(task.id);
-                                      }}
-                                      className="rounded p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
-                                      title="Etütü Kaldır"
-                                    >
-                                      <Trash2 className="h-3 w-3" />
-                                    </button>
-                                  </div>
-                                </div>
-
-                                <div className="mt-1.5 flex items-center justify-between gap-1 border-t border-slate-100 pt-1 text-[10px]">
-                                  <span className="font-mono font-semibold text-slate-600">
-                                    {task.solvedQuestions}/{task.targetQuestions}
+                                    {task.subject}
                                   </span>
-                                  <div className="flex items-center gap-1">
-                                    <button
-                                      type="button"
-                                      onClick={() =>
-                                        onUpdateTaskSolved(
-                                          task.id,
-                                          Math.min(
-                                            task.targetQuestions,
-                                            task.solvedQuestions + 10
-                                          )
-                                        )
-                                      }
-                                      className="rounded border border-slate-200 bg-white px-1.5 py-0.5 font-mono text-[9px] font-bold text-slate-700 hover:bg-slate-100"
-                                    >
-                                      +10
-                                    </button>
-                                    <button
-                                      type="button"
-                                      onClick={() =>
-                                        onUpdateTaskSolved(task.id, task.targetQuestions)
-                                      }
-                                      className="rounded bg-emerald-600 px-1.5 py-0.5 text-[9px] font-bold text-white hover:bg-emerald-700"
-                                    >
-                                      Bitir
-                                    </button>
-                                  </div>
+                                  {task.completed && (
+                                    <CheckCircle2 className="h-3 w-3 shrink-0 text-emerald-600" />
+                                  )}
                                 </div>
-                              </div>
+                                <div className="mt-0.5 truncate text-[10px] text-slate-500">
+                                  <span className="font-mono font-semibold text-blue-700">
+                                    {task.timeSlot.split('-')[0].trim()}
+                                  </span>{' '}
+                                  • {task.topic}
+                                </div>
+                              </button>
                             );
                           })}
                         </div>
@@ -978,6 +918,275 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
           </div>
         )}
       </section>
+
+      {/* Enlarged Blurred-Backdrop Modal for Study Session */}
+      {activeModalTask &&
+        createPortal(
+          <div
+            onClick={() => setActiveTaskId(null)}
+            className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-900/45 px-3 pb-6 pt-10 backdrop-blur-md sm:px-6 sm:pt-14"
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="animate-page-enter w-full max-w-xl overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-2xl"
+            >
+              {/* Modal Header */}
+              <div className="flex items-start justify-between gap-3 border-b border-slate-100 bg-[#FAF9F7] px-5 py-4">
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="rounded-lg bg-blue-600 px-2.5 py-0.5 text-xs font-bold text-white">
+                      {activeModalTask.subject}
+                    </span>
+                    <span className="font-mono text-xs font-semibold text-slate-600">
+                      {activeModalTask.day} • {activeModalTask.timeSlot}
+                    </span>
+                    <span className="rounded-md bg-slate-200/70 px-2 py-0.5 text-[11px] font-semibold text-slate-700">
+                      {activeModalTask.durationMinutes} dk
+                    </span>
+                  </div>
+                  <h3 className="mt-2 font-display text-base font-extrabold text-slate-900">
+                    {activeModalTask.topic}
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setActiveTaskId(null)}
+                  className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-200/70 hover:text-slate-700"
+                  aria-label="Kapat"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              <div className="space-y-5 p-5">
+                {/* Completion & Question Progress */}
+                <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <div className="text-xs font-semibold text-slate-500">
+                        Çözülen Soru Durumu
+                      </div>
+                      <div className="mt-0.5 font-mono text-lg font-extrabold text-slate-900">
+                        {activeModalTask.solvedQuestions} / {activeModalTask.targetQuestions} Soru
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => onToggleTask(activeModalTask.id)}
+                      className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold transition ${
+                        activeModalTask.completed
+                          ? 'bg-emerald-600 text-white shadow-xs hover:bg-emerald-700'
+                          : 'bg-slate-900 text-white shadow-xs hover:bg-slate-800'
+                      }`}
+                    >
+                      <CheckCircle2 className="h-4 w-4" />
+                      {activeModalTask.completed
+                        ? 'Tamamlandı ✓ (Geri Al)'
+                        : 'Tamamlandı Olarak İşaretle'}
+                    </button>
+                  </div>
+
+                  <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-slate-200">
+                    <div
+                      className={`h-full rounded-full transition-all ${
+                        activeModalTask.completed ? 'bg-emerald-600' : 'bg-blue-600'
+                      }`}
+                      style={{
+                        width: `${Math.min(
+                          100,
+                          Math.round(
+                            (activeModalTask.solvedQuestions /
+                              Math.max(1, activeModalTask.targetQuestions)) *
+                              100
+                          )
+                        )}%`,
+                      }}
+                    />
+                  </div>
+
+                  <div className="mt-3 flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onUpdateTaskSolved(
+                          activeModalTask.id,
+                          Math.min(
+                            activeModalTask.targetQuestions,
+                            activeModalTask.solvedQuestions + 10
+                          )
+                        )
+                      }
+                      className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 font-mono text-xs font-bold text-slate-700 hover:bg-slate-100"
+                    >
+                      +10 Soru Ekle
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onUpdateTaskSolved(
+                          activeModalTask.id,
+                          activeModalTask.targetQuestions
+                        )
+                      }
+                      className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-700"
+                    >
+                      Hedefi Tamamla (Bitir)
+                    </button>
+                  </div>
+                </div>
+
+                {/* Edit / Move Session Form */}
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    if (!modalEdit.topic.trim()) return;
+                    onUpdateTask?.(activeModalTask.id, {
+                      day: modalEdit.day,
+                      timeSlot: modalEdit.timeSlot,
+                      subject: modalEdit.subject,
+                      topic: modalEdit.topic.trim(),
+                      targetQuestions: Math.max(1, modalEdit.targetQuestions),
+                      durationMinutes: Math.max(15, modalEdit.durationMinutes),
+                    });
+                    setActiveTaskId(null);
+                  }}
+                  className="space-y-3 border-t border-slate-100 pt-4"
+                >
+                  <div className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                    Planı Düzenle veya Başka Güne Taşı
+                  </div>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <div>
+                      <label className="mb-1 block text-xs font-semibold text-slate-600">
+                        Gün
+                      </label>
+                      <select
+                        value={modalEdit.day}
+                        onChange={(e) =>
+                          setModalEdit({ ...modalEdit, day: e.target.value as DayOfWeek })
+                        }
+                        className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold"
+                      >
+                        {DAYS.map((d) => (
+                          <option key={d} value={d}>
+                            {d}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-xs font-semibold text-slate-600">
+                        Saat Aralığı
+                      </label>
+                      <input
+                        type="text"
+                        value={modalEdit.timeSlot}
+                        onChange={(e) =>
+                          setModalEdit({ ...modalEdit, timeSlot: e.target.value })
+                        }
+                        className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 font-mono text-xs"
+                      />
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-xs font-semibold text-slate-600">
+                        Ders
+                      </label>
+                      <select
+                        value={modalEdit.subject}
+                        onChange={(e) =>
+                          setModalEdit({
+                            ...modalEdit,
+                            subject: e.target.value as SubjectKey,
+                          })
+                        }
+                        className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold"
+                      >
+                        {SUBJECTS.map((s) => (
+                          <option key={s} value={s}>
+                            {s}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      <div>
+                        <label className="mb-1 block text-xs font-semibold text-slate-600">
+                          Hedef Soru
+                        </label>
+                        <input
+                          type="number"
+                          min={1}
+                          max={200}
+                          value={modalEdit.targetQuestions}
+                          onChange={(e) =>
+                            setModalEdit({
+                              ...modalEdit,
+                              targetQuestions: Number(e.target.value),
+                            })
+                          }
+                          className="w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 font-mono text-xs font-bold"
+                        />
+                      </div>
+                      <div>
+                        <label className="mb-1 block text-xs font-semibold text-slate-600">
+                          Süre (dk)
+                        </label>
+                        <input
+                          type="number"
+                          min={15}
+                          max={240}
+                          value={modalEdit.durationMinutes}
+                          onChange={(e) =>
+                            setModalEdit({
+                              ...modalEdit,
+                              durationMinutes: Number(e.target.value),
+                            })
+                          }
+                          className="w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 font-mono text-xs font-bold"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-semibold text-slate-600">
+                      Konu / Kazanım
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={modalEdit.topic}
+                      onChange={(e) =>
+                        setModalEdit({ ...modalEdit, topic: e.target.value })
+                      }
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs"
+                    />
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onDeleteTask(activeModalTask.id);
+                        setActiveTaskId(null);
+                      }}
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-bold text-rose-700 hover:bg-rose-100"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                      Programdan Kaldır
+                    </button>
+                    <button
+                      type="submit"
+                      className="rounded-xl bg-blue-600 px-5 py-2 text-xs font-bold text-white hover:bg-blue-700"
+                    >
+                      Değişiklikleri Kaydet
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
     </div>
   );
 };
