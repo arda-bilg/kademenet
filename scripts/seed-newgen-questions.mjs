@@ -330,8 +330,13 @@ function buildOsymPrompt({ track, category, topicId, testNum, count }) {
 KONU KISITI: Üreteceğin tüm sorular YALNIZCA "${topicId}" konusuna ait olmalıdır.${
     topicId === 'mat-geometri'
       ? ` (SADECE Geometri: üçgen, dikdörtgen/kare, çokgen, çember, katı cisim, katlama/kesme/alan soruları yaz; sayı/tarife/küme/yaş problemi YAZMA.
+GEOMETRİ ZORLUK VE ÖSYM KALİTESİ KURALI:
+- KESİNLİKLE YASAK (BASİT DERS KİTABI SORULARI YAZMA): "9-12-15 dik üçgeninin hipotenüsü kaçtır?", "yarıçapı 5 olan silindirin taban alanı kaçtır?", "kenarları 4, 6, 10 olan prizmanın yüzey alanı nedir?", "koordinatları verilen üçgenin taban×yükseklik/2 alanı nedir?" gibi TEK ADIMLI temel formül/ezber soruları KESİNLİKLE YAZMA!
+- BUNUN YERİNE: En az 2–3 geometrik özelliği zincirleyen gerçek ÖSYM (MSÜ / KPSS) seviyesinde sorular yaz: örneğin katlama + açıortay/ikizkenar + Pisagor; kare/dikdörtgen içinde kelebek/temel benzerlik + alan parçalama; çemberde teğet + merkez-diklik + özel dik üçgen; prizma/piramit içinde yüzeyden en kısa yol veya kesit alanı + Pisagor; birim kareli/günlük hayat senaryolu (merdiven, gölge, açılır kapak, saat kadranı) geometrik çıkarım soruları.
+- DİKKAT: Karekök ve üslü ifadelerde LaTeX kodu (\\sqrt{2}, $3^5$ gibi) YAZMA; doğrudan okunabilir Unicode kullan (3√2, 16√3, 3⁵, 30° gibi).
 GEOMETRİ ŞEKİL ÇİZİMİ ZORUNLULUĞU: Her soru için "figure_svg" alanında soruyu birebir temsil eden temiz, okunaklı, geçerli bir <svg viewBox="0 0 320 210" width="320" height="210" xmlns="http://www.w3.org/2000/svg">...</svg> vektör şekli çiz! Şekilde köşe harfleri (A, B, C, D...), verilen kenar uzunlukları/açılar, diklik işaretleri ve katlama sorularında kesikli çizgi yer alsın; koyu renk (#0f172a) çizgiler ve net etiketler kullan.)`
-      : ''
+      : `
+MATEMATİKSEL GÖSTERİM KURALI: LaTeX ($3^5$, \\sqrt{2} gibi) YAZMA; doğrudan okunabilir Unicode kullan (3⁵, 2√3, 45° gibi).`
   }
 
 ${categoryGuide}
