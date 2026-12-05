@@ -616,9 +616,6 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                 <h3 className="font-display text-sm font-bold text-slate-900">
                   Konu Seç ({wrongTopicsForSubject.length} Konu • {subjectWrongItems.length} Soru)
                 </h3>
-                <p className="text-xs text-slate-500">
-                  Bir konu seçerek o konudaki yanlış veya boş sorularını tek test olarak çözebilirsin.
-                </p>
               </div>
 
               <div className="space-y-2.5">
@@ -783,9 +780,6 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                 Konu Seç ({topics.length} Konu • {topics.length * 40} Test •{' '}
                 {topics.length * 400} Soru)
               </h3>
-              <p className="text-xs text-slate-500">
-                Bir konu seçtiğinde o konuya ait 40 farklı test aşağıda listelenir.
-              </p>
             </div>
             {isTrialOnly && (
               <button
@@ -853,9 +847,6 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                     ? `${selectedTopic.title} (${testList.length} Test • ${testList.length * 10} Soru)`
                     : `Tam Denemeler (${testList.length} Deneme • Her Biri 120 Soru)`}
                 </h3>
-                <p className="text-xs text-slate-500">
-                  Sorular test seçtiğinde açılır. Üyelik seviyene göre testler ve günlük soru limitin açılır.
-                </p>
               </div>
             </div>
             {!isPaidPro && (
