@@ -99,6 +99,8 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
   const [overlayDrawings, setOverlayDrawings] = useState<Record<string, string>>({});
   const [padDrawings, setPadDrawings] = useState<Record<string, string>>({});
   const [showWrongBank, setShowWrongBank] = useState(false);
+  const [wrongPage, setWrongPage] = useState(1);
+  const WRONG_PER_PAGE = 10;
   const [reviewingWrongBank, setReviewingWrongBank] = useState(false);
 
   const wrongStorageKey = `kademenet_wrong_bank_${user.id}_${track}`;
@@ -594,34 +596,86 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
             <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50 p-8 text-center text-xs text-slate-500">
               Henüz yanlış veya boş bıraktığın bir soru yok. Bir test bitirdiğinde hatalı soruların burada toplanır.
             </div>
-          ) : (
-            <div className="divide-y divide-slate-100">
-              {wrongBank.map((item, idx) => (
-                <div key={item.id} className="flex items-start justify-between gap-4 py-3.5">
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2 text-[11px]">
-                      <span className="font-mono font-bold text-rose-700">#{idx + 1}</span>
-                      <span className="rounded bg-slate-100 px-2 py-0.5 font-semibold text-slate-700">
-                        {item.subject}
-                      </span>
-                      <span className="text-slate-500">{item.topic}</span>
+          ) : (() => {
+            const totalWrongPages = Math.max(1, Math.ceil(wrongBank.length / WRONG_PER_PAGE));
+            const safeWrongPage = Math.min(wrongPage, totalWrongPages);
+            const pagedWrong = wrongBank.slice(
+              (safeWrongPage - 1) * WRONG_PER_PAGE,
+              safeWrongPage * WRONG_PER_PAGE
+            );
+            return (
+              <>
+                <div className="divide-y divide-slate-100">
+                  {pagedWrong.map((item, idx) => (
+                    <div key={item.id} className="flex items-start justify-between gap-4 py-3.5">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-2 text-[11px]">
+                          <span className="font-mono font-bold text-rose-700">
+                            #{(safeWrongPage - 1) * WRONG_PER_PAGE + idx + 1}
+                          </span>
+                          <span className="rounded bg-slate-100 px-2 py-0.5 font-semibold text-slate-700">
+                            {item.subject}
+                          </span>
+                          <span className="text-slate-500">{item.topic}</span>
+                        </div>
+                        <p className="mt-1 line-clamp-2 text-xs text-slate-800">{item.stem}</p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setWrongBank((prev) => prev.filter((x) => x.id !== item.id))
+                        }
+                        className="rounded-lg border border-slate-200 p-1.5 text-slate-400 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600"
+                        title="Defterden çıkar"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
                     </div>
-                    <p className="mt-1 line-clamp-2 text-xs text-slate-800">{item.stem}</p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setWrongBank((prev) => prev.filter((x) => x.id !== item.id))
-                    }
-                    className="rounded-lg border border-slate-200 p-1.5 text-slate-400 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600"
-                    title="Defterden çıkar"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </button>
+                  ))}
                 </div>
-              ))}
-            </div>
-          )}
+
+                {wrongBank.length > WRONG_PER_PAGE && (
+                  <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
+                    <span className="text-xs font-medium text-slate-500">
+                      Sayfa {safeWrongPage} / {totalWrongPages} (Toplam {wrongBank.length} soru)
+                    </span>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <button
+                        type="button"
+                        disabled={safeWrongPage <= 1}
+                        onClick={() => setWrongPage((p) => Math.max(1, p - 1))}
+                        className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+                      >
+                        ← Önceki
+                      </button>
+                      {Array.from({ length: totalWrongPages }, (_, i) => i + 1).map((page) => (
+                        <button
+                          key={page}
+                          type="button"
+                          onClick={() => setWrongPage(page)}
+                          className={`h-7 min-w-7 rounded-lg px-2 text-xs font-bold transition ${
+                            safeWrongPage === page
+                              ? 'bg-blue-600 text-white'
+                              : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                          }`}
+                        >
+                          {page}
+                        </button>
+                      ))}
+                      <button
+                        type="button"
+                        disabled={safeWrongPage >= totalWrongPages}
+                        onClick={() => setWrongPage((p) => Math.min(totalWrongPages, p + 1))}
+                        className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+                      >
+                        Sonraki →
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </>
+            );
+          })()}
         </div>
       ) : showTopicsStep ? (
         <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
