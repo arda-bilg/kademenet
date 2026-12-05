@@ -299,6 +299,15 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
           return merged;
         });
       }
+    } else {
+      const solvedIds = new Set(
+        questions
+          .filter((item) => answers[item.id] !== undefined)
+          .map((item) => item.id)
+      );
+      if (solvedIds.size > 0) {
+        setWrongBank((prev) => prev.filter((item) => !solvedIds.has(item.id)));
+      }
     }
     if (!syncedToDaily) {
       handleSync();
@@ -1438,20 +1447,12 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                       <button
                         type="button"
                         onClick={() => {
-                          const masteredIds = new Set(
-                            questions
-                              .filter((item) => answers[item.id] === item.correctIndex)
-                              .map((item) => item.id)
-                          );
-                          setWrongBank((prev) =>
-                            prev.filter((item) => !masteredIds.has(item.id))
-                          );
                           setReviewingWrongBank(false);
                           setShowWrongBank(true);
                         }}
                         className="w-full rounded-xl bg-emerald-600 py-2.5 text-xs font-bold text-white hover:bg-emerald-700"
                       >
-                        Doğru Bildiklerimi Defterden Sil
+                        Çözülenler Defterden Silindi — Deftere Dön
                       </button>
                     )}
                   </div>
