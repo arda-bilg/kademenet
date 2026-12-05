@@ -101,6 +101,9 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
   const [showWrongBank, setShowWrongBank] = useState(false);
   const [wrongPage, setWrongPage] = useState(1);
   const WRONG_PER_PAGE = 10;
+  const [wrongSubjectFilter, setWrongSubjectFilter] = useState<string>('Tümü');
+  const [wrongTopicFilter, setWrongTopicFilter] = useState<string>('Tümü');
+  const [wrongReviewQuestions, setWrongReviewQuestions] = useState<PracticeQuestion[]>([]);
   const [reviewingWrongBank, setReviewingWrongBank] = useState(false);
 
   const wrongStorageKey = `kademenet_wrong_bank_${user.id}_${track}`;
@@ -183,8 +186,22 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
           selectedTestNumber
         );
 
+  const wrongSubjects = Array.from(new Set(wrongBank.map((w) => w.subject)));
+  const wrongTopicsForSubject = Array.from(
+    new Set(
+      wrongBank
+        .filter((w) => wrongSubjectFilter === 'Tümü' || w.subject === wrongSubjectFilter)
+        .map((w) => w.topic)
+    )
+  );
+  const filteredWrongBank = wrongBank.filter((w) => {
+    if (wrongSubjectFilter !== 'Tümü' && w.subject !== wrongSubjectFilter) return false;
+    if (wrongTopicFilter !== 'Tümü' && w.topic !== wrongTopicFilter) return false;
+    return true;
+  });
+
   const questions: PracticeQuestion[] = reviewingWrongBank
-    ? wrongBank
+    ? wrongReviewQuestions
     : cloudQuestions && cloudQuestions.length > 0
       ? cloudQuestions
       : localQuestions;
@@ -255,7 +272,8 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
   };
 
   const handleStartWrongReview = () => {
-    if (wrongBank.length === 0) return;
+    if (filteredWrongBank.length === 0) return;
+    setWrongReviewQuestions(filteredWrongBank);
     setShowWrongBank(false);
     setReviewingWrongBank(true);
     setSelectedTestNumber(null);
@@ -581,25 +599,132 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                   </button>
                   <button
                     type="button"
+                    disabled={filteredWrongBank.length === 0}
                     onClick={handleStartWrongReview}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-4 py-2 text-xs font-bold text-white hover:bg-rose-700"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-4 py-2 text-xs font-bold text-white hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     <Play className="h-3.5 w-3.5" />
-                    Yanlışları Tekrar Çöz ({wrongBank.length})
+                    Seçili Soruları Tek Test Çöz ({filteredWrongBank.length})
                   </button>
                 </>
               )}
             </div>
           </div>
 
+          {wrongBank.length > 0 && (
+            <div className="mb-4 space-y-3 rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
+              {/* Step 1: Subject Criterion */}
+              <div>
+                <div className="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  1. Adım: Ders Kriteri Seç
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setWrongSubjectFilter('Tümü');
+                      setWrongTopicFilter('Tümü');
+                      setWrongPage(1);
+                    }}
+                    className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
+                      wrongSubjectFilter === 'Tümü'
+                        ? 'bg-slate-900 text-white'
+                        : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-100'
+                    }`}
+                  >
+                    Tüm Dersler ({wrongBank.length})
+                  </button>
+                  {wrongSubjects.map((subj) => {
+                    const count = wrongBank.filter((w) => w.subject === subj).length;
+                    return (
+                      <button
+                        key={subj}
+                        type="button"
+                        onClick={() => {
+                          setWrongSubjectFilter(subj);
+                          setWrongTopicFilter('Tümü');
+                          setWrongPage(1);
+                        }}
+                        className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
+                          wrongSubjectFilter === subj
+                            ? 'bg-blue-600 text-white'
+                            : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-100'
+                        }`}
+                      >
+                        {subj} ({count})
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Step 2: Topic Selection */}
+              <div>
+                <div className="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  2. Adım: Konu Seç
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setWrongTopicFilter('Tümü');
+                      setWrongPage(1);
+                    }}
+                    className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
+                      wrongTopicFilter === 'Tümü'
+                        ? 'bg-slate-900 text-white'
+                        : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-100'
+                    }`}
+                  >
+                    Tüm Konular (
+                    {
+                      wrongBank.filter(
+                        (w) =>
+                          wrongSubjectFilter === 'Tümü' || w.subject === wrongSubjectFilter
+                      ).length
+                    }
+                    )
+                  </button>
+                  {wrongTopicsForSubject.map((topicName) => {
+                    const count = wrongBank.filter(
+                      (w) =>
+                        (wrongSubjectFilter === 'Tümü' || w.subject === wrongSubjectFilter) &&
+                        w.topic === topicName
+                    ).length;
+                    return (
+                      <button
+                        key={topicName}
+                        type="button"
+                        onClick={() => {
+                          setWrongTopicFilter(topicName);
+                          setWrongPage(1);
+                        }}
+                        className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
+                          wrongTopicFilter === topicName
+                            ? 'bg-blue-600 text-white'
+                            : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-100'
+                        }`}
+                      >
+                        {topicName} ({count})
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          )}
+
           {wrongBank.length === 0 ? (
             <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50 p-8 text-center text-xs text-slate-500">
               Henüz yanlış veya boş bıraktığın bir soru yok. Bir test bitirdiğinde hatalı soruların burada toplanır.
             </div>
           ) : (() => {
-            const totalWrongPages = Math.max(1, Math.ceil(wrongBank.length / WRONG_PER_PAGE));
+            const totalWrongPages = Math.max(
+              1,
+              Math.ceil(filteredWrongBank.length / WRONG_PER_PAGE)
+            );
             const safeWrongPage = Math.min(wrongPage, totalWrongPages);
-            const pagedWrong = wrongBank.slice(
+            const pagedWrong = filteredWrongBank.slice(
               (safeWrongPage - 1) * WRONG_PER_PAGE,
               safeWrongPage * WRONG_PER_PAGE
             );
@@ -634,10 +759,10 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                   ))}
                 </div>
 
-                {wrongBank.length > WRONG_PER_PAGE && (
+                {filteredWrongBank.length > WRONG_PER_PAGE && (
                   <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
                     <span className="text-xs font-medium text-slate-500">
-                      Sayfa {safeWrongPage} / {totalWrongPages} (Toplam {wrongBank.length} soru)
+                      Sayfa {safeWrongPage} / {totalWrongPages} (Toplam {filteredWrongBank.length} soru)
                     </span>
                     <div className="flex flex-wrap items-center gap-1.5">
                       <button
