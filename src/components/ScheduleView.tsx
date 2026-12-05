@@ -615,139 +615,270 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
             ))}
           </div>
 
-          {/* Weekly Task Columns */}
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {visibleDays.map((day) => {
-              const dayTasks = user.tasks.filter((t) => t.day === day);
-              return (
-                <div
-                  key={day}
-                  className="flex flex-col rounded-2xl border border-slate-200 bg-white p-4 shadow-xs"
-                >
-                  <div className="mb-3 flex items-center justify-between border-b border-slate-100 pb-2.5">
-                    <h3 className="font-display text-sm font-bold text-slate-900">
-                      {day}
-                    </h3>
-                    <div className="flex items-center gap-1.5">
-                      <span className="rounded-full bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-semibold text-slate-600">
-                        {dayTasks.filter((t) => t.completed).length}/{dayTasks.length} etüt
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setNewTask((prev) => ({ ...prev, day }));
-                          setShowAdd(true);
-                        }}
-                        className="rounded-lg border border-slate-200 p-1 text-slate-600 hover:bg-blue-50 hover:text-blue-700"
-                        title={`${day} gününe etüt ekle`}
-                      >
-                        <Plus className="h-3.5 w-3.5" />
-                      </button>
-                    </div>
-                  </div>
+          {/* Weekly Side-by-Side Time-Grid Calendar (Pzt..Paz) */}
+          {(() => {
+            const START_HOUR = 8;
+            const END_HOUR = 22;
+            const HOUR_HEIGHT = 64;
+            const HOURS = Array.from({ length: END_HOUR - START_HOUR + 1 }, (_, i) => START_HOUR + i);
+            const SHORT_DAYS: Record<string, string> = {
+              Pazartesi: 'Pzt',
+              Salı: 'Sal',
+              Çarşamba: 'Çar',
+              Perşembe: 'Per',
+              Cuma: 'Cum',
+              Cumartesi: 'Cmt',
+              Pazar: 'Paz',
+            };
 
-              {dayTasks.length === 0 ? (
-                <div className="flex flex-1 items-center justify-center rounded-xl border border-dashed border-slate-200 py-8 text-xs text-slate-400">
-                  Bu gün için planlı etüt yok.
-                </div>
-              ) : (
-                <div className="space-y-3">
-                  {dayTasks.map((task) => (
-                    <div
-                      key={task.id}
-                      className={`rounded-xl border p-3 transition-all duration-300 ${
-                        task.completed
-                          ? 'border-emerald-200 bg-emerald-50/40'
-                          : 'border-slate-200 bg-slate-50/40'
-                      }`}
-                    >
-                      <div className="flex items-start justify-between gap-2">
-                        <button
-                          type="button"
-                          onClick={() => onToggleTask(task.id)}
-                          className="flex items-start gap-2.5 text-left"
+            const now = new Date();
+            const mondayOffset = (now.getDay() + 6) % 7;
+            const monday = new Date(now);
+            monday.setDate(now.getDate() - mondayOffset);
+
+            const parseStartHour = (slot: string): number => {
+              const m = slot.match(/(\d{1,2}):(\d{2})/);
+              if (!m) return 17;
+              const h = Number(m[1]) + Number(m[2]) / 60;
+              return Math.max(START_HOUR, Math.min(END_HOUR - 0.5, h));
+            };
+
+            const colCount = visibleDays.length;
+            const gridColsClass =
+              colCount === 1
+                ? 'grid-cols-[56px_minmax(280px,1fr)]'
+                : 'grid-cols-[56px_repeat(7,minmax(145px,1fr))]';
+
+            return (
+              <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-xs">
+                <div className={colCount === 1 ? 'min-w-[340px]' : 'min-w-[1070px]'}>
+                  {/* Day Header Row */}
+                  <div className={`grid ${gridColsClass} border-b border-slate-200 bg-slate-50/70`}>
+                    <div className="flex items-center justify-center border-r border-slate-200/80 py-3 text-[11px] font-semibold text-slate-400">
+                      Saat
+                    </div>
+                    {visibleDays.map((day) => {
+                      const dayIdx = DAYS.indexOf(day);
+                      const d = new Date(monday);
+                      d.setDate(monday.getDate() + (dayIdx >= 0 ? dayIdx : 0));
+                      const isToday =
+                        d.getDate() === now.getDate() &&
+                        d.getMonth() === now.getMonth() &&
+                        d.getFullYear() === now.getFullYear();
+                      const dayTasks = user.tasks.filter((t) => t.day === day);
+                      const doneCount = dayTasks.filter((t) => t.completed).length;
+
+                      return (
+                        <div
+                          key={day}
+                          className={`flex items-center justify-between border-r border-slate-200/80 px-2.5 py-2.5 last:border-r-0 ${
+                            isToday ? 'bg-white' : ''
+                          }`}
                         >
-                          {task.completed ? (
-                            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
-                          ) : (
-                            <Circle className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
-                          )}
-                          <div>
-                            <div className="flex flex-wrap items-center gap-1">
-                              <span className="rounded bg-blue-600 px-1.5 py-0.5 text-[10px] font-semibold text-white">
-                                {task.subject}
-                              </span>
-                              <span className="font-mono text-[10px] text-slate-500">
-                                {task.timeSlot}
-                              </span>
-                            </div>
-                            <div
-                              className={`mt-1 text-xs font-semibold transition-all duration-300 ${
-                                task.completed
-                                  ? 'text-slate-500 line-through'
-                                  : 'text-slate-900'
+                          <div className="flex items-center gap-1.5">
+                            <span className="text-xs font-semibold text-slate-500">
+                              {SHORT_DAYS[day] ?? day.slice(0, 3)}
+                            </span>
+                            <span
+                              className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold ${
+                                isToday
+                                  ? 'bg-slate-900 text-white'
+                                  : 'text-slate-800'
                               }`}
                             >
-                              {task.topic}
-                            </div>
-                            <div className="text-[11px] text-slate-500">
-                              {task.durationMinutes} dk
-                            </div>
+                              {d.getDate()}
+                            </span>
+                            {dayTasks.length > 0 && (
+                              <span
+                                className={`h-1.5 w-1.5 rounded-full ${
+                                  doneCount === dayTasks.length
+                                    ? 'bg-emerald-500'
+                                    : 'bg-blue-500'
+                                }`}
+                                title={`${doneCount}/${dayTasks.length} etüt`}
+                              />
+                            )}
                           </div>
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => onDeleteTask(task.id)}
-                          className="rounded-md p-1 text-slate-300 hover:bg-rose-50 hover:text-rose-600"
-                          title="Etütü Sil"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </button>
-                      </div>
-
-                      <div className="mt-2.5 flex items-center justify-between border-t border-slate-200/70 pt-2 text-[11px]">
-                        <span className="text-slate-500">
-                          Çözülen:{' '}
-                          <strong className="font-mono text-slate-800">
-                            {task.solvedQuestions} / {task.targetQuestions}
-                          </strong>
-                        </span>
-                        <div className="flex items-center gap-1">
                           <button
                             type="button"
-                            onClick={() =>
-                              onUpdateTaskSolved(
-                                task.id,
-                                Math.min(
-                                  task.targetQuestions,
-                                  task.solvedQuestions + 10
-                                )
-                              )
-                            }
-                            className="rounded-md border border-slate-200 bg-white px-2 py-0.5 font-mono text-[10px] font-semibold text-slate-700 hover:bg-slate-100"
+                            onClick={() => {
+                              setNewTask((prev) => ({ ...prev, day }));
+                              setShowAdd(true);
+                            }}
+                            className="rounded-md p-1 text-slate-400 transition hover:bg-blue-50 hover:text-blue-700"
+                            title={`${day} gününe etüt ekle`}
                           >
-                            +10
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              onUpdateTaskSolved(task.id, task.targetQuestions)
-                            }
-                            className="rounded-md bg-emerald-600 px-2 py-0.5 text-[10px] font-semibold text-white hover:bg-emerald-700"
-                          >
-                            Bitir
+                            <Plus className="h-3.5 w-3.5" />
                           </button>
                         </div>
-                      </div>
+                      );
+                    })}
+                  </div>
+
+                  {/* Time Grid Body */}
+                  <div className={`grid ${gridColsClass} relative`}>
+                    {/* Left Time Gutter */}
+                    <div className="border-r border-slate-200/80 bg-slate-50/30">
+                      {HOURS.map((h) => (
+                        <div
+                          key={h}
+                          style={{ height: `${HOUR_HEIGHT}px` }}
+                          className="flex items-start justify-end border-b border-slate-100 pr-2 pt-1 font-mono text-[10px] font-medium text-slate-400 last:border-b-0"
+                        >
+                          {String(h).padStart(2, '0')}:00
+                        </div>
+                      ))}
                     </div>
-                  ))}
+
+                    {/* 7 Side-by-Side Day Columns */}
+                    {visibleDays.map((day) => {
+                      const dayTasks = user.tasks
+                        .filter((t) => t.day === day)
+                        .sort((a, b) => parseStartHour(a.timeSlot) - parseStartHour(b.timeSlot));
+
+                      return (
+                        <div
+                          key={day}
+                          className="relative border-r border-slate-200/70 last:border-r-0"
+                          style={{ height: `${HOURS.length * HOUR_HEIGHT}px` }}
+                        >
+                          {/* Clickable Hour Slots */}
+                          {HOURS.map((h) => {
+                            const slotStart = `${String(h).padStart(2, '0')}:00`;
+                            const slotEnd = `${String(Math.min(23, h + 1)).padStart(2, '0')}:00`;
+                            return (
+                              <button
+                                key={h}
+                                type="button"
+                                onClick={() => {
+                                  setNewTask((prev) => ({
+                                    ...prev,
+                                    day,
+                                    timeSlot: `${slotStart} - ${slotEnd}`,
+                                  }));
+                                  setShowAdd(true);
+                                }}
+                                style={{ height: `${HOUR_HEIGHT}px` }}
+                                className="group flex w-full items-start border-b border-slate-100 p-1 text-left transition hover:bg-blue-50/30 last:border-b-0"
+                                title={`${day} ${slotStart} için etüt ekle`}
+                              >
+                                <span className="hidden w-full rounded-md border border-dashed border-slate-300 bg-slate-50/90 px-2 py-1 font-mono text-[10px] font-semibold text-slate-500 group-hover:block">
+                                  + {slotStart}
+                                </span>
+                              </button>
+                            );
+                          })}
+
+                          {/* Positioned Study Session Cards */}
+                          {dayTasks.map((task, idx) => {
+                            const startH = parseStartHour(task.timeSlot);
+                            const rawTop = (startH - START_HOUR) * HOUR_HEIGHT + 2;
+                            // Prevent overlapping cards at exact same hour
+                            const sameHourOffset =
+                              idx > 0 &&
+                              Math.abs(parseStartHour(dayTasks[idx - 1].timeSlot) - startH) < 0.75
+                                ? 28
+                                : 0;
+                            const topPx = Math.min(
+                              HOURS.length * HOUR_HEIGHT - 96,
+                              Math.max(2, rawTop + sameHourOffset)
+                            );
+                            const cardHeight = Math.max(
+                              88,
+                              Math.round((task.durationMinutes / 60) * HOUR_HEIGHT) - 4
+                            );
+
+                            return (
+                              <div
+                                key={task.id}
+                                style={{ top: `${topPx}px`, minHeight: `${cardHeight}px` }}
+                                className={`absolute inset-x-1 z-10 flex flex-col justify-between rounded-xl border border-l-4 bg-white p-2 shadow-sm transition hover:z-20 hover:shadow-md ${
+                                  task.completed
+                                    ? 'border-emerald-200 border-l-emerald-600 bg-emerald-50/80'
+                                    : 'border-slate-200 border-l-blue-600'
+                                }`}
+                              >
+                                <div className="flex items-start justify-between gap-1">
+                                  <button
+                                    type="button"
+                                    onClick={() => onToggleTask(task.id)}
+                                    className="flex min-w-0 items-start gap-1.5 text-left"
+                                  >
+                                    {task.completed ? (
+                                      <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600" />
+                                    ) : (
+                                      <Circle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400" />
+                                    )}
+                                    <div className="min-w-0">
+                                      <div className="truncate text-[11px] font-extrabold text-slate-900">
+                                        {task.subject}
+                                      </div>
+                                      <div className="truncate font-mono text-[10px] font-medium text-blue-700">
+                                        {task.timeSlot}
+                                      </div>
+                                      <div
+                                        className={`mt-0.5 line-clamp-2 text-[10px] leading-tight ${
+                                          task.completed
+                                            ? 'text-slate-500 line-through'
+                                            : 'text-slate-600'
+                                        }`}
+                                      >
+                                        {task.topic}
+                                      </div>
+                                    </div>
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => onDeleteTask(task.id)}
+                                    className="shrink-0 rounded p-0.5 text-slate-300 hover:bg-rose-50 hover:text-rose-600"
+                                    title="Etütü Sil"
+                                  >
+                                    <Trash2 className="h-3 w-3" />
+                                  </button>
+                                </div>
+
+                                <div className="mt-1.5 flex items-center justify-between gap-1 border-t border-slate-100 pt-1 text-[10px]">
+                                  <span className="font-mono font-semibold text-slate-600">
+                                    {task.solvedQuestions}/{task.targetQuestions}
+                                  </span>
+                                  <div className="flex items-center gap-1">
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        onUpdateTaskSolved(
+                                          task.id,
+                                          Math.min(
+                                            task.targetQuestions,
+                                            task.solvedQuestions + 10
+                                          )
+                                        )
+                                      }
+                                      className="rounded border border-slate-200 bg-white px-1.5 py-0.5 font-mono text-[9px] font-bold text-slate-700 hover:bg-slate-100"
+                                    >
+                                      +10
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        onUpdateTaskSolved(task.id, task.targetQuestions)
+                                      }
+                                      className="rounded bg-emerald-600 px-1.5 py-0.5 text-[9px] font-bold text-white hover:bg-emerald-700"
+                                    >
+                                      Bitir
+                                    </button>
+                                  </div>
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
-              )}
-            </div>
-          );
-        })}
-          </div>
+              </div>
+            );
+          })()}
         </>
       )}
 
