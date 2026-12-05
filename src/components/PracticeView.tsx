@@ -101,7 +101,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
   const [showWrongBank, setShowWrongBank] = useState(false);
   const [wrongPage, setWrongPage] = useState(1);
   const WRONG_PER_PAGE = 10;
-  const [wrongSubjectFilter, setWrongSubjectFilter] = useState<string>('Tümü');
+  const [wrongSubjectFilter, setWrongSubjectFilter] = useState<string>('Türkçe');
   const [selectedWrongTopic, setSelectedWrongTopic] = useState<string | null>(null);
   const [wrongReviewQuestions, setWrongReviewQuestions] = useState<PracticeQuestion[]>([]);
   const [reviewingWrongBank, setReviewingWrongBank] = useState(false);
@@ -186,9 +186,8 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
           selectedTestNumber
         );
 
-  const wrongSubjects = Array.from(new Set(wrongBank.map((w) => w.subject)));
   const subjectWrongItems = wrongBank.filter(
-    (w) => wrongSubjectFilter === 'Tümü' || w.subject === wrongSubjectFilter
+    (w) => w.subject === wrongSubjectFilter
   );
   const wrongTopicsForSubject = Array.from(
     new Set(subjectWrongItems.map((w) => w.topic))
@@ -542,46 +541,35 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
 
         {/* Konu Testi veya Yanlış & Boş Defteri modunda Ders Seçimi */}
         {((!showWrongBank && !reviewingWrongBank && solveMode === 'konu') ||
-          (showWrongBank && !reviewingWrongBank && wrongBank.length > 0)) && (
+          (showWrongBank && !reviewingWrongBank)) && (
           <div className="border-t border-slate-100 pt-3">
             <div className="mb-1.5 text-[11px] font-bold uppercase tracking-wide text-slate-400">
               Ders Seç
             </div>
             {showWrongBank ? (
               <div className="flex flex-wrap gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setWrongSubjectFilter('Tümü');
-                    setSelectedWrongTopic(null);
-                    setWrongPage(1);
-                  }}
-                  className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold transition ${
-                    wrongSubjectFilter === 'Tümü'
-                      ? 'bg-blue-600 text-white'
-                      : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
-                  }`}
-                >
-                  Tüm Dersler ({wrongBank.length})
-                </button>
-                {wrongSubjects.map((subj) => {
-                  const count = wrongBank.filter((w) => w.subject === subj).length;
+                {subjectCategories.map((cat) => {
+                  const label =
+                    isKpss && cat === 'Sosyal'
+                      ? 'Genel Kültür (Tarih/Coğ/Vat)'
+                      : cat;
+                  const count = wrongBank.filter((w) => w.subject === cat).length;
                   return (
                     <button
-                      key={subj}
+                      key={cat}
                       type="button"
                       onClick={() => {
-                        setWrongSubjectFilter(subj);
+                        setWrongSubjectFilter(cat);
                         setSelectedWrongTopic(null);
                         setWrongPage(1);
                       }}
                       className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold transition ${
-                        wrongSubjectFilter === subj
+                        wrongSubjectFilter === cat
                           ? 'bg-blue-600 text-white'
                           : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
                       }`}
                     >
-                      {subj} ({count})
+                      {label} ({count})
                     </button>
                   );
                 })}
@@ -617,9 +605,11 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
       {/* Yanlış & Boş Defteri Görünümü (Konu Testi ile aynı Ders -> Konu akışı) */}
       {showWrongBank ? (
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-          {wrongBank.length === 0 ? (
+          {subjectWrongItems.length === 0 ? (
             <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50 p-8 text-center text-xs text-slate-500">
-              Henüz yanlış veya boş bıraktığın bir soru yok. Bir test bitirdiğinde hatalı soruların burada toplanır.
+              {wrongBank.length === 0
+                ? 'Henüz yanlış veya boş bıraktığın bir soru yok. Bir test bitirdiğinde hatalı soruların burada toplanır.'
+                : `${isKpss && wrongSubjectFilter === 'Sosyal' ? 'Genel Kültür' : wrongSubjectFilter} dersinde henüz yanlış veya boş bıraktığın bir soru yok.`}
             </div>
           ) : !selectedWrongTopic ? (
             <>
