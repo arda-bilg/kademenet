@@ -52,6 +52,25 @@ const SUBJECTS: SubjectKey[] = [
   'FYT Spor',
 ];
 
+function parseTimeRange(
+  timeSlot: string,
+  durationMinutes: number
+): { startH: number; endH: number } {
+  const matches = [...timeSlot.matchAll(/(\d{1,2}):(\d{2})/g)];
+  if (matches.length === 0) {
+    return { startH: 17, endH: 17 + Math.max(15, durationMinutes) / 60 };
+  }
+  const startH = Number(matches[0][1]) + Number(matches[0][2]) / 60;
+  let endH =
+    matches.length >= 2
+      ? Number(matches[1][1]) + Number(matches[1][2]) / 60
+      : startH + Math.max(15, durationMinutes) / 60;
+  if (endH <= startH) {
+    endH = startH + Math.max(15, durationMinutes) / 60;
+  }
+  return { startH, endH };
+}
+
 export const ScheduleView: React.FC<ScheduleViewProps> = ({
   user,
   onToggleTask,
@@ -134,6 +153,8 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
   };
 
   const [editingTaskId, setEditingTaskId] = useState<string | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [modalError, setModalError] = useState<string | null>(null);
   const [activeTaskId, setActiveTaskId] = useState<string | null>(null);
   const [modalEdit, setModalEdit] = useState({
     day: 'Pazartesi' as DayOfWeek,
@@ -147,7 +168,22 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
 
   const activeModalTask = user.tasks.find((t) => t.id === activeTaskId) ?? null;
 
+  const findTimeConflict = (
+    day: DayOfWeek,
+    timeSlot: string,
+    durationMinutes: number,
+    excludeId?: string | null
+  ): StudyTask | undefined => {
+    const { startH, endH } = parseTimeRange(timeSlot, durationMinutes);
+    return user.tasks.find((t) => {
+      if (t.day !== day || (excludeId && t.id === excludeId)) return false;
+      const r = parseTimeRange(t.timeSlot, t.durationMinutes);
+      return startH < r.endH && endH > r.startH;
+    });
+  };
+
   const openTaskModal = (task: StudyTask) => {
+    setModalError(null);
     setActiveTaskId(task.id);
     setModalEdit({
       day: task.day,
@@ -172,6 +208,19 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
   const handleAddSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newTask.topic.trim()) return;
+    const conflict = findTimeConflict(
+      newTask.day,
+      newTask.timeSlot,
+      newTask.durationMinutes,
+      editingTaskId
+    );
+    if (conflict) {
+      setFormError(
+        `${newTask.day} günü ${conflict.timeSlot} saatinde zaten "${conflict.subject}" etüdü var. Lütfen boş bir saat seçin.`
+      );
+      return;
+    }
+    setFormError(null);
     if (editingTaskId && onUpdateTask) {
       onUpdateTask(editingTaskId, {
         day: newTask.day,
@@ -244,11 +293,10 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
             <button
               type="button"
               onClick={() => setAgendaMode('weekly')}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 transition ${
-                agendaMode === 'weekly'
-                  ? 'bg-blue-600 text-white shadow-2xs'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 transition ${agendaMode === 'weekly'
+                ? 'bg-blue-600 text-white shadow-2xs'
+                : 'text-slate-600 hover:text-slate-900'
+                }`}
             >
               <CalendarDays className="h-3.5 w-3.5" />
               Haftalık Ajanda
@@ -256,11 +304,10 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
             <button
               type="button"
               onClick={() => setAgendaMode('monthly')}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 transition ${
-                agendaMode === 'monthly'
-                  ? 'bg-blue-600 text-white shadow-2xs'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 transition ${agendaMode === 'monthly'
+                ? 'bg-blue-600 text-white shadow-2xs'
+                : 'text-slate-600 hover:text-slate-900'
+                }`}
             >
               <Calendar className="h-3.5 w-3.5" />
               Aylık Takvim
@@ -318,15 +365,21 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                 </button>
               </div>
               <div className="grid gap-3.5 p-5 sm:grid-cols-2">
+                {formError && (
+                  <div className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-semibold text-rose-700 sm:col-span-2">
+                    {formError}
+                  </div>
+                )}
             <div>
               <label className="mb-1 block text-xs font-semibold text-slate-600">
                 Gün
               </label>
               <select
                 value={newTask.day}
-                onChange={(e) =>
-                  setNewTask({ ...newTask, day: e.target.value as DayOfWeek })
-                }
+                onChange={(e) => {
+                  setFormError(null);
+                  setNewTask({ ...newTask, day: e.target.value as DayOfWeek });
+                }}
                 className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold"
               >
                 {DAYS.map((d) => (
@@ -343,9 +396,10 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
               <input
                 type="text"
                 value={newTask.timeSlot}
-                onChange={(e) =>
-                  setNewTask({ ...newTask, timeSlot: e.target.value })
-                }
+                onChange={(e) => {
+                  setFormError(null);
+                  setNewTask({ ...newTask, timeSlot: e.target.value });
+                }}
                 className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 font-mono text-xs"
               />
             </div>
@@ -542,19 +596,17 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                           key={dateStr}
                           type="button"
                           onClick={() => setSelectedCalDate(dateStr)}
-                          className={`flex h-20 flex-col justify-between rounded-xl border p-2 text-left transition ${
-                            isSelected
-                              ? 'border-blue-600 bg-blue-50/60 ring-1 ring-blue-600'
-                              : isToday
-                                ? 'border-emerald-300 bg-emerald-50/40 hover:bg-slate-50'
-                                : 'border-slate-200 bg-white hover:bg-slate-50'
-                          }`}
+                          className={`flex h-20 flex-col justify-between rounded-xl border p-2 text-left transition ${isSelected
+                            ? 'border-blue-600 bg-blue-50/60 ring-1 ring-blue-600'
+                            : isToday
+                              ? 'border-emerald-300 bg-emerald-50/40 hover:bg-slate-50'
+                              : 'border-slate-200 bg-white hover:bg-slate-50'
+                            }`}
                         >
                           <div className="flex items-center justify-between">
                             <span
-                              className={`font-mono text-xs font-bold ${
-                                isSelected ? 'text-blue-700' : 'text-slate-800'
-                              }`}
+                              className={`font-mono text-xs font-bold ${isSelected ? 'text-blue-700' : 'text-slate-800'
+                                }`}
                             >
                               {dayNum}
                             </span>
@@ -627,11 +679,10 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                 (monthlyAgenda[selectedCalDate] ?? []).map((item) => (
                   <div
                     key={item.id}
-                    className={`flex items-center justify-between gap-2 rounded-xl border p-2.5 text-xs ${
-                      item.done
-                        ? 'border-emerald-200 bg-emerald-50/50 text-slate-500 line-through'
-                        : 'border-slate-200 bg-slate-50/50 text-slate-800'
-                    }`}
+                    className={`flex items-center justify-between gap-2 rounded-xl border p-2.5 text-xs ${item.done
+                      ? 'border-emerald-200 bg-emerald-50/50 text-slate-500 line-through'
+                      : 'border-slate-200 bg-slate-50/50 text-slate-800'
+                      }`}
                   >
                     <button
                       type="button"
@@ -670,11 +721,10 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                 key={day}
                 type="button"
                 onClick={() => setSelectedDay(day)}
-                className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
-                  selectedDay === day
-                    ? 'bg-blue-600 text-white'
-                    : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
-                }`}
+                className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition ${selectedDay === day
+                  ? 'bg-blue-600 text-white'
+                  : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                  }`}
               >
                 {day}
               </button>
@@ -737,30 +787,27 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                       return (
                         <div
                           key={day}
-                          className={`flex items-center justify-between border-r border-slate-200/80 px-2.5 py-2.5 last:border-r-0 ${
-                            isToday ? 'bg-white' : ''
-                          }`}
+                          className={`flex items-center justify-between border-r border-slate-200/80 px-2.5 py-2.5 last:border-r-0 ${isToday ? 'bg-white' : ''
+                            }`}
                         >
                           <div className="flex items-center gap-1.5">
                             <span className="text-xs font-semibold text-slate-500">
                               {SHORT_DAYS[day] ?? day.slice(0, 3)}
                             </span>
                             <span
-                              className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold ${
-                                isToday
-                                  ? 'bg-slate-900 text-white'
-                                  : 'text-slate-800'
-                              }`}
+                              className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold ${isToday
+                                ? 'bg-slate-900 text-white'
+                                : 'text-slate-800'
+                                }`}
                             >
                               {d.getDate()}
                             </span>
                             {dayTasks.length > 0 && (
                               <span
-                                className={`h-1.5 w-1.5 rounded-full ${
-                                  doneCount === dayTasks.length
-                                    ? 'bg-emerald-500'
-                                    : 'bg-blue-500'
-                                }`}
+                                className={`h-1.5 w-1.5 rounded-full ${doneCount === dayTasks.length
+                                  ? 'bg-emerald-500'
+                                  : 'bg-blue-500'
+                                  }`}
                                 title={`${doneCount}/${dayTasks.length} etüt`}
                               />
                             )}
@@ -808,15 +855,22 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                           className="relative border-r border-slate-200/70 last:border-r-0"
                           style={{ height: `${HOURS.length * HOUR_HEIGHT}px` }}
                         >
-                          {/* Clickable Hour Slots */}
+                          {/* Clickable Hour Slots (disabled when occupied) */}
                           {HOURS.map((h) => {
                             const slotStart = `${String(h).padStart(2, '0')}:00`;
                             const slotEnd = `${String(Math.min(23, h + 1)).padStart(2, '0')}:00`;
+                            const isOccupied = dayTasks.some((t) => {
+                              const r = parseTimeRange(t.timeSlot, t.durationMinutes);
+                              return r.startH < h + 1 && r.endH > h;
+                            });
                             return (
                               <button
                                 key={h}
                                 type="button"
+                                disabled={isOccupied}
                                 onClick={() => {
+                                  if (isOccupied) return;
+                                  setFormError(null);
                                   setNewTask((prev) => ({
                                     ...prev,
                                     day,
@@ -825,29 +879,44 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                                   setShowAdd(true);
                                 }}
                                 style={{ height: `${HOUR_HEIGHT}px` }}
-                                className="group flex w-full items-start border-b border-slate-100 p-1 text-left transition hover:bg-blue-50/30 last:border-b-0"
-                                title={`${day} ${slotStart} için etüt ekle`}
+                                className={`group flex w-full items-start border-b border-slate-100 p-1 text-left transition last:border-b-0 ${
+                                  isOccupied
+                                    ? 'cursor-not-allowed bg-slate-50/40'
+                                    : 'hover:bg-blue-50/30'
+                                }`}
+                                title={
+                                  isOccupied
+                                    ? `${day} ${slotStart} saati dolu`
+                                    : `${day} ${slotStart} için etüt ekle`
+                                }
                               >
-                                <span className="hidden w-full rounded-md border border-dashed border-slate-300 bg-slate-50/90 px-2 py-1 font-mono text-[10px] font-semibold text-slate-500 group-hover:block">
-                                  + {slotStart}
-                                </span>
+                                {!isOccupied && (
+                                  <span className="hidden w-full rounded-md border border-dashed border-slate-300 bg-slate-50/90 px-2 py-1 font-mono text-[10px] font-semibold text-slate-500 group-hover:block">
+                                    + {slotStart}
+                                  </span>
+                                )}
                               </button>
                             );
                           })}
 
-                          {/* Minimal Positioned Study Session Cards */}
-                          {dayTasks.map((task, idx) => {
-                            const startH = parseStartHour(task.timeSlot);
-                            const rawTop = (startH - START_HOUR) * HOUR_HEIGHT + 2;
-                            // Stack cleanly if multiple tasks fall near the same hour
-                            const nearbyBefore = dayTasks
-                              .slice(0, idx)
-                              .filter(
-                                (prevT) => Math.abs(parseStartHour(prevT.timeSlot) - startH) < 0.9
-                              ).length;
-                            const topPx = Math.min(
-                              HOURS.length * HOUR_HEIGHT - 58,
-                              Math.max(2, rawTop + nearbyBefore * 54)
+                          {/* Minimal Positioned Study Session Cards (Exact Start & Duration Height) */}
+                          {dayTasks.map((task) => {
+                            const { startH, endH } = parseTimeRange(
+                              task.timeSlot,
+                              task.durationMinutes
+                            );
+                            const clampedStart = Math.max(
+                              START_HOUR,
+                              Math.min(END_HOUR, startH)
+                            );
+                            const clampedEnd = Math.max(
+                              clampedStart + 0.5,
+                              Math.min(END_HOUR + 1, endH)
+                            );
+                            const topPx = (clampedStart - START_HOUR) * HOUR_HEIGHT + 1;
+                            const heightPx = Math.max(
+                              32,
+                              Math.round((clampedEnd - clampedStart) * HOUR_HEIGHT) - 2
                             );
 
                             return (
@@ -855,21 +924,20 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                                 key={task.id}
                                 type="button"
                                 onClick={() => openTaskModal(task)}
-                                style={{ top: `${topPx}px`, minHeight: '50px' }}
-                                className={`absolute inset-x-1 z-10 flex flex-col justify-center rounded-lg border border-l-4 px-2 py-1.5 text-left shadow-2xs transition hover:z-20 hover:-translate-y-0.5 hover:shadow-md ${
+                                style={{ top: `${topPx}px`, height: `${heightPx}px` }}
+                                className={`absolute inset-x-1 z-10 flex flex-col justify-start overflow-hidden rounded-lg border border-l-4 px-2 py-1 text-left shadow-2xs transition hover:z-20 hover:shadow-md ${
                                   task.completed
-                                    ? 'border-emerald-200 border-l-emerald-600 bg-emerald-50/90'
+                                    ? 'border-emerald-200 border-l-emerald-600 bg-emerald-50/95'
                                     : 'border-slate-200 border-l-blue-600 bg-white'
                                 }`}
                                 title="Detayları görmek, tamamlamak veya düzenlemek için tıklayın"
                               >
                                 <div className="flex items-center justify-between gap-1">
                                   <span
-                                    className={`truncate text-[11px] font-bold ${
-                                      task.completed
-                                        ? 'text-emerald-900 line-through'
-                                        : 'text-slate-900'
-                                    }`}
+                                    className={`truncate text-[11px] font-bold ${task.completed
+                                      ? 'text-emerald-900 line-through'
+                                      : 'text-slate-900'
+                                      }`}
                                   >
                                     {task.subject}
                                   </span>
@@ -1001,11 +1069,10 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                     <button
                       type="button"
                       onClick={() => onToggleTask(activeModalTask.id)}
-                      className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold transition ${
-                        activeModalTask.completed
-                          ? 'bg-emerald-600 text-white shadow-xs hover:bg-emerald-700'
-                          : 'bg-slate-900 text-white shadow-xs hover:bg-slate-800'
-                      }`}
+                      className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold transition ${activeModalTask.completed
+                        ? 'bg-emerald-600 text-white shadow-xs hover:bg-emerald-700'
+                        : 'bg-slate-900 text-white shadow-xs hover:bg-slate-800'
+                        }`}
                     >
                       <CheckCircle2 className="h-4 w-4" />
                       {activeModalTask.completed
@@ -1016,16 +1083,15 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
 
                   <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-slate-200">
                     <div
-                      className={`h-full rounded-full transition-all ${
-                        activeModalTask.completed ? 'bg-emerald-600' : 'bg-blue-600'
-                      }`}
+                      className={`h-full rounded-full transition-all ${activeModalTask.completed ? 'bg-emerald-600' : 'bg-blue-600'
+                        }`}
                       style={{
                         width: `${Math.min(
                           100,
                           Math.round(
                             (activeModalTask.solvedQuestions /
                               Math.max(1, activeModalTask.targetQuestions)) *
-                              100
+                            100
                           )
                         )}%`,
                       }}
@@ -1056,6 +1122,19 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                   onSubmit={(e) => {
                     e.preventDefault();
                     if (!modalEdit.topic.trim()) return;
+                    const conflict = findTimeConflict(
+                      modalEdit.day,
+                      modalEdit.timeSlot,
+                      modalEdit.durationMinutes,
+                      activeModalTask.id
+                    );
+                    if (conflict) {
+                      setModalError(
+                        `${modalEdit.day} günü ${conflict.timeSlot} saatinde zaten "${conflict.subject}" etüdü var. Lütfen boş bir saat seçin.`
+                      );
+                      return;
+                    }
+                    setModalError(null);
                     onUpdateTask?.(activeModalTask.id, {
                       day: modalEdit.day,
                       timeSlot: modalEdit.timeSlot,
@@ -1071,6 +1150,11 @@ export const ScheduleView: React.FC<ScheduleViewProps> = ({
                   <div className="text-xs font-bold uppercase tracking-wider text-slate-500">
                     Planı Düzenle veya Başka Güne Taşı
                   </div>
+                  {modalError && (
+                    <div className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-semibold text-rose-700">
+                      {modalError}
+                    </div>
+                  )}
                   <div className="grid gap-3 sm:grid-cols-2">
                     <div>
                       <label className="mb-1 block text-xs font-semibold text-slate-600">
