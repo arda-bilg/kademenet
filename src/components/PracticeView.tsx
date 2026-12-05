@@ -614,7 +614,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
             <>
               <div className="mb-4">
                 <h3 className="font-display text-sm font-bold text-slate-900">
-                  Konu Seç ({wrongTopicsForSubject.length} Konu • {subjectWrongItems.length} Soru)
+                  Konu Seç
                 </h3>
               </div>
 
@@ -777,8 +777,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 className="font-display text-sm font-bold text-slate-900">
-                Konu Seç ({topics.length} Konu • {topics.length * 40} Test •{' '}
-                {topics.length * 400} Soru)
+                Konu Seç
               </h3>
             </div>
             {isTrialOnly && (
@@ -843,9 +842,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
               )}
               <div>
                 <h3 className="font-display text-sm font-bold text-slate-900">
-                  {selectedTopic
-                    ? `${selectedTopic.title} (${testList.length} Test • ${testList.length * 10} Soru)`
-                    : `Tam Denemeler (${testList.length} Deneme • Her Biri 120 Soru)`}
+                  {selectedTopic ? selectedTopic.title : 'Tam Denemeler'}
                 </h3>
               </div>
             </div>
