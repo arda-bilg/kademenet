@@ -865,17 +865,11 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                         <span className="rounded-md bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
                           {topic.testCount} Test • {topic.testCount * 10} Soru
                         </span>
-                        {isTopicCompleted ? (
+                        {isTopicCompleted && (
                           <span className="inline-flex items-center gap-1 rounded-md bg-emerald-600 px-2 py-0.5 text-[10px] font-bold text-white">
                             <CheckCircle2 className="h-3 w-3" />
                             Çözüldü
                           </span>
-                        ) : (
-                          solvedTopicTestsCount > 0 && (
-                            <span className="rounded-md bg-blue-50 px-2 py-0.5 font-mono text-[10px] font-bold text-blue-700">
-                              {solvedTopicTestsCount}/{topic.testCount} Çözüldü
-                            </span>
-                          )
                         )}
                       </div>
                       <p className="mt-0.5 text-xs text-slate-500">
