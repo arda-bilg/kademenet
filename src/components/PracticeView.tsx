@@ -612,36 +612,13 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
             </div>
           ) : !selectedWrongTopic ? (
             <>
-              <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <h3 className="font-display text-sm font-bold text-slate-900">
-                    Konu Seç ({wrongTopicsForSubject.length} Konu • {subjectWrongItems.length} Soru)
-                  </h3>
-                  <p className="text-xs text-slate-500">
-                    Bir konu seçerek sorularını inceleyebilir veya o konudaki yanlış/boş sorularını tek test olarak çözebilirsin.
-                  </p>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setWrongBank([]);
-                      setSelectedWrongTopic(null);
-                    }}
-                    className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50"
-                  >
-                    Defteri Temizle
-                  </button>
-                  <button
-                    type="button"
-                    disabled={subjectWrongItems.length === 0}
-                    onClick={() => handleStartWrongReview(subjectWrongItems)}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-4 py-2 text-xs font-bold text-white hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-40"
-                  >
-                    <Play className="h-3.5 w-3.5" />
-                    Tümünü Tek Test Çöz ({subjectWrongItems.length})
-                  </button>
-                </div>
+              <div className="mb-4">
+                <h3 className="font-display text-sm font-bold text-slate-900">
+                  Konu Seç ({wrongTopicsForSubject.length} Konu • {subjectWrongItems.length} Soru)
+                </h3>
+                <p className="text-xs text-slate-500">
+                  Bir konu seçerek o konudaki yanlış veya boş sorularını tek test olarak çözebilirsin.
+                </p>
               </div>
 
               <div className="space-y-2.5">
@@ -672,26 +649,14 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                         </div>
                       </div>
 
-                      <div className="flex flex-wrap items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setSelectedWrongTopic(topicName);
-                            setWrongPage(1);
-                          }}
-                          className="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50"
-                        >
-                          Soruları Gör
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleStartWrongReview(topicItems)}
-                          className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-blue-700"
-                        >
-                          <Play className="h-3.5 w-3.5" />
-                          Tek Test Çöz
-                        </button>
-                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleStartWrongReview(topicItems)}
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-blue-700"
+                      >
+                        <Play className="h-3.5 w-3.5" />
+                        Tek Test Çöz
+                      </button>
                     </div>
                   );
                 })}
